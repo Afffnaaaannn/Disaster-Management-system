@@ -1,7 +1,7 @@
 'use client';
 
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
-import Admin from '@/pages/Admin';
+import Admin from '@/views/Admin';
 
 export default function AdminPage() {
   return (

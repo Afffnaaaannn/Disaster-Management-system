@@ -1,7 +1,7 @@
 'use client';
 
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
-import Finance from '@/pages/Finance';
+import Finance from '@/views/Finance';
 
 export default function FinancePage() {
   return (

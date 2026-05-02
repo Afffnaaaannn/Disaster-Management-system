@@ -27,9 +27,6 @@ import {
 
 type NavItem = { title: string; url: string; icon: typeof LayoutDashboard };
 
-// Route list — visibility is enforced by canAccess() from AppContext (ROLE_PERMISSIONS).
-// The "Finance" and "Users & Audit" entries are only shown to roles that include
-// their path in ROLE_PERMISSIONS (finance + admin, and admin-only respectively).
 const NAV: NavItem[] = [
   { title: "Command Center", url: "/dashboard",   icon: LayoutDashboard },
   { title: "Incidents",      url: "/incidents",   icon: Siren           },
@@ -50,38 +47,40 @@ export function AppSidebar() {
   const items = NAV.filter((n) => canAccess(n.url));
 
   return (
-    <Sidebar collapsible="icon" className="border-r border-sidebar-border">
+    <Sidebar collapsible="icon" className="border-r border-white/[0.07]">
       <SidebarContent>
-        <div className="flex items-center gap-2 px-3 py-4 border-b border-sidebar-border">
-          <div className="relative">
-            <div className="h-8 w-8 rounded-md gradient-primary grid place-items-center">
-              <ShieldAlert className="h-4 w-4 text-primary-foreground" />
+        {/* Logo / Brand */}
+        <div className={`flex items-center gap-2.5 px-3 py-4 border-b border-white/[0.07] ${collapsed ? "justify-center" : ""}`}>
+          <div className="relative shrink-0">
+            <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-red-600 to-rose-700 grid place-items-center shadow-lg shadow-red-600/30">
+              <ShieldAlert className="h-4 w-4 text-white" />
             </div>
-            <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-critical animate-ping-soft" />
-            <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-critical" />
+            <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-red-500 shadow shadow-red-500/50">
+              <span className="absolute inset-0 rounded-full bg-red-400 animate-ping opacity-75" />
+            </span>
           </div>
           {!collapsed && (
-            <div className="leading-tight">
-              <div className="text-sm font-semibold text-sidebar-accent-foreground">SENTINEL</div>
-              <div className="text-[10px] uppercase tracking-widest text-muted-foreground">Command v1.0</div>
+            <div className="leading-tight min-w-0">
+              <div className="text-sm font-bold tracking-tight text-foreground">SENTINEL</div>
+              <div className="text-[10px] uppercase tracking-widest text-muted-foreground/70">Command v1.0</div>
             </div>
           )}
         </div>
 
-        <SidebarGroup>
-          <SidebarGroupLabel className="text-[10px] uppercase tracking-widest">
-            {role ? ROLE_LABELS[role] : "No role"}
+        <SidebarGroup className="pt-2">
+          <SidebarGroupLabel className="text-[10px] uppercase tracking-widest text-muted-foreground/60 px-3 mb-1">
+            {!collapsed && (role ? ROLE_LABELS[role] : "No role")}
           </SidebarGroupLabel>
           <SidebarGroupContent>
-            <SidebarMenu>
+            <SidebarMenu className="gap-0.5">
               {items.map((item) => (
                 <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton asChild>
+                  <SidebarMenuButton asChild tooltip={collapsed ? item.title : undefined}>
                     <NavLink
                       href={item.url}
                       end={item.url === "/dashboard"}
-                      className="hover:bg-sidebar-accent text-sidebar-foreground"
-                      activeClassName="bg-sidebar-accent text-sidebar-accent-foreground border-l-2 border-primary"
+                      className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-muted-foreground hover:bg-white/[0.06] hover:text-foreground transition-colors duration-150 text-sm"
+                      activeClassName="bg-white/[0.08] text-foreground font-medium border-l-2 border-primary pl-[10px]"
                     >
                       <item.icon className="h-4 w-4 shrink-0" />
                       {!collapsed && <span>{item.title}</span>}

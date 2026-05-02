@@ -1,5 +1,5 @@
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
-import Deployments from "@/pages/Deployments";
+import Deployments from "@/views/Deployments";
 
 export default function Page() {
   return (

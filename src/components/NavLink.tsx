@@ -17,7 +17,7 @@ interface NavLinkProps {
 const NavLink = forwardRef<HTMLAnchorElement, NavLinkProps>(
   ({ className, activeClassName, pendingClassName, href, end = false, children, ...props }, ref) => {
     const pathname = usePathname();
-    const isActive = end ? pathname === href : pathname.startsWith(href);
+    const isActive = pathname ? (end ? pathname === href : pathname.startsWith(href)) : false;
 
     return (
       <Link

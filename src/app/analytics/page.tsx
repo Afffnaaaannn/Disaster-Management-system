@@ -1,5 +1,5 @@
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
-import Analytics from "@/pages/Analytics";
+import Analytics from "@/views/Analytics";
 
 export default function Page() {
   return (

@@ -1,7 +1,7 @@
 'use client';
 
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
-import Index from '@/pages/Index';
+import Index from '@/views/Index';
 
 export default function DashboardPage() {
   return (

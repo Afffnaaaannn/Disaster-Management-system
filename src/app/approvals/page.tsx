@@ -1,7 +1,7 @@
 'use client';
 
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
-import Approvals from '@/pages/Approvals';
+import Approvals from '@/views/Approvals';
 
 export default function ApprovalsPage() {
   return (

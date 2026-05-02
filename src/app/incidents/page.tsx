@@ -1,7 +1,7 @@
 'use client';
 
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
-import Incidents from '@/pages/Incidents';
+import Incidents from '@/views/Incidents';
 
 export default function IncidentsPage() {
   return (

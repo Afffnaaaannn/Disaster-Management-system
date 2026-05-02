@@ -1,5 +1,5 @@
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
-import Hospital from "@/pages/Hospital";
+import Hospital from "@/views/Hospital";
 
 export default function Page() {
   return (

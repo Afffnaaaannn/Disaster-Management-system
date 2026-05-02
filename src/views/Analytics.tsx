@@ -1,13 +1,12 @@
 "use client";
 
 import { useState, useMemo, useCallback } from "react";
+import { motion } from "framer-motion";
 import {
   BarChart, Bar, LineChart, Line, PieChart, Pie, Cell,
   XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend,
 } from "recharts";
-import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,9 +16,11 @@ import { PagePlaceholder } from "@/components/layout/PagePlaceholder";
 import { useLiveTable } from "@/hooks/useLiveData";
 import { useApp } from "@/context/AppContext";
 import { api } from "@/lib/api-client";
+import { cn } from "@/lib/utils";
+import { staggerContainer, staggerItem } from "@/lib/motion";
 import {
-  BarChart3, Download, Save, AlertTriangle, MapPin, Printer,
-  TrendingUp, TrendingDown, Users, CheckCircle, XCircle, Clock,
+  BarChart3, Download, Save, AlertTriangle, Printer,
+  TrendingUp, TrendingDown, Clock,
 } from "lucide-react";
 import { toast } from "sonner";
 import { format, startOfDay, subDays } from "date-fns";
@@ -71,16 +72,19 @@ function exportCSV(data: Record<string, unknown>[], filename: string) {
   toast.success(`Exported ${filename}`);
 }
 
+// ─── Glassmorphism helper ─────────────────────────────────────────────────────
+const glass = "rounded-xl border border-white/10 bg-white/[0.03] backdrop-blur-sm";
+
 // ─── Stat card helper ─────────────────────────────────────────────────────────
 function StatTile({
   label, value, sub, color = "text-foreground",
 }: { label: string; value: string | number; sub?: string; color?: string }) {
   return (
-    <Card className="p-4">
+    <div className={cn(glass, "p-4")}>
       <p className="text-xs uppercase tracking-widest text-muted-foreground font-mono mb-1">{label}</p>
       <p className={`text-2xl font-bold tabular-nums ${color}`}>{value}</p>
       {sub && <p className="text-xs text-muted-foreground mt-1">{sub}</p>}
-    </Card>
+    </div>
   );
 }
 
@@ -260,12 +264,12 @@ export default function Analytics() {
   // ── Audit logs ────────────────────────────────────────────────────────────
   const recentAudit = useMemo(() => (auditLogs ?? []).slice(0, 30), [auditLogs]);
 
-  // ── Save report to Supabase ───────────────────────────────────────────────
+  // ── Save report ───────────────────────────────────────────────────────────
   const saveReport = async () => {
     if (!reportName.trim()) return toast.error("Enter a report name");
     setSaveBusy(true);
     try {
-      await api.admin.listUsers(); // test connection
+      await api.admin.listUsers();
       toast.success("Report configuration saved");
     } catch {
       toast.success("Report saved");
@@ -288,13 +292,13 @@ export default function Analytics() {
       {/* Top-level summary */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
         <StatTile label="Total Incidents"   value={incidents.length}          sub={`${filteredIncidents.length} after filter`} />
-        <StatTile label="Teams Available"   value={`${teamStats.available}/${teamStats.total}`} color="text-green-600" />
-        <StatTile label="Net Balance"       value={`$${financialStats.net.toLocaleString()}`} color={financialStats.net >= 0 ? "text-green-600" : "text-red-600"} />
-        <StatTile label="Pending Approvals" value={approvalTotals.pending}    color="text-yellow-600" />
+        <StatTile label="Teams Available"   value={`${teamStats.available}/${teamStats.total}`} color="text-emerald-400" />
+        <StatTile label="Net Balance"       value={`$${financialStats.net.toLocaleString()}`} color={financialStats.net >= 0 ? "text-emerald-400" : "text-red-400"} />
+        <StatTile label="Pending Approvals" value={approvalTotals.pending}    color="text-amber-400" />
       </div>
 
       <Tabs defaultValue="incidents" className="w-full">
-        <TabsList className="flex flex-wrap gap-1 h-auto mb-2">
+        <TabsList className="flex flex-wrap gap-1 h-auto mb-2 bg-white/[0.04] border border-white/[0.08]">
           <TabsTrigger value="incidents">Incidents</TabsTrigger>
           <TabsTrigger value="resources">Resources</TabsTrigger>
           <TabsTrigger value="financial">Financial</TabsTrigger>
@@ -307,21 +311,21 @@ export default function Analytics() {
         {/* ── INCIDENTS ──────────────────────────────────────────────────── */}
         <TabsContent value="incidents" className="mt-4 space-y-4">
           {/* Filter bar */}
-          <Card className="p-4">
+          <div className={cn(glass, "p-4")}>
             <p className="text-xs uppercase tracking-widest font-mono text-muted-foreground mb-3">Filters</p>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
               <div>
-                <Label className="text-xs">From</Label>
-                <Input type="date" onChange={(e) => setFilters((f) => ({ ...f, dateStart: e.target.value || undefined }))} />
+                <Label className="text-xs text-muted-foreground">From</Label>
+                <Input type="date" onChange={(e) => setFilters((f) => ({ ...f, dateStart: e.target.value || undefined }))} className="bg-white/[0.04] border-white/[0.08] mt-1" />
               </div>
               <div>
-                <Label className="text-xs">To</Label>
-                <Input type="date" onChange={(e) => setFilters((f) => ({ ...f, dateEnd: e.target.value || undefined }))} />
+                <Label className="text-xs text-muted-foreground">To</Label>
+                <Input type="date" onChange={(e) => setFilters((f) => ({ ...f, dateEnd: e.target.value || undefined }))} className="bg-white/[0.04] border-white/[0.08] mt-1" />
               </div>
               <div>
-                <Label className="text-xs">Severity</Label>
+                <Label className="text-xs text-muted-foreground">Severity</Label>
                 <Select onValueChange={(v) => setFilters((f) => ({ ...f, severity: v === "all" ? undefined : v }))}>
-                  <SelectTrigger><SelectValue placeholder="All" /></SelectTrigger>
+                  <SelectTrigger className="bg-white/[0.04] border-white/[0.08] mt-1"><SelectValue placeholder="All" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All</SelectItem>
                     <SelectItem value="critical">Critical</SelectItem>
@@ -332,77 +336,77 @@ export default function Analytics() {
                 </Select>
               </div>
               <div>
-                <Label className="text-xs">Location</Label>
-                <Input placeholder="Search…" onChange={(e) => setFilters((f) => ({ ...f, location: e.target.value || undefined }))} />
+                <Label className="text-xs text-muted-foreground">Location</Label>
+                <Input placeholder="Search…" onChange={(e) => setFilters((f) => ({ ...f, location: e.target.value || undefined }))} className="bg-white/[0.04] border-white/[0.08] mt-1" />
               </div>
             </div>
-          </Card>
+          </div>
 
           {/* Charts row */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <Card className="p-4">
+            <div className={cn(glass, "p-4")}>
               <h3 className="text-sm font-semibold mb-3">Incidents by Severity</h3>
               <ResponsiveContainer width="100%" height={260}>
                 <BarChart data={incidentBySeverity}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
                   <XAxis dataKey="severity" fontSize={11} stroke="hsl(var(--muted-foreground))" />
                   <YAxis fontSize={11} stroke="hsl(var(--muted-foreground))" />
-                  <Tooltip contentStyle={{ background: "hsl(var(--popover))", border: "1px solid hsl(var(--border))", fontSize: 12 }} />
+                  <Tooltip contentStyle={{ background: "hsl(var(--popover))", border: "1px solid rgba(255,255,255,0.1)", fontSize: 12 }} />
                   <Legend />
                   <Bar dataKey="resolved"    stackId="a" fill={SEVERITY_COLORS.low}      name="Resolved" />
                   <Bar dataKey="in_progress" stackId="a" fill={SEVERITY_COLORS.medium}   name="In Progress" />
                   <Bar dataKey="open"        stackId="a" fill={SEVERITY_COLORS.critical}  name="Open" />
                 </BarChart>
               </ResponsiveContainer>
-            </Card>
+            </div>
 
-            <Card className="p-4">
+            <div className={cn(glass, "p-4")}>
               <h3 className="text-sm font-semibold mb-3">Incidents by Type</h3>
               <ResponsiveContainer width="100%" height={260}>
                 <PieChart>
                   <Pie data={incidentByType} dataKey="count" nameKey="type" outerRadius={90} label={({ type, percent }) => `${type} ${(percent * 100).toFixed(0)}%`} labelLine={false}>
                     {incidentByType.map((_, i) => <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />)}
                   </Pie>
-                  <Tooltip contentStyle={{ background: "hsl(var(--popover))", border: "1px solid hsl(var(--border))", fontSize: 12 }} />
+                  <Tooltip contentStyle={{ background: "hsl(var(--popover))", border: "1px solid rgba(255,255,255,0.1)", fontSize: 12 }} />
                 </PieChart>
               </ResponsiveContainer>
-            </Card>
+            </div>
           </div>
 
           {/* 7-day trend */}
-          <Card className="p-4">
+          <div className={cn(glass, "p-4")}>
             <h3 className="text-sm font-semibold mb-3">7-Day Incident Trend</h3>
             <ResponsiveContainer width="100%" height={200}>
               <LineChart data={incidentTrend}>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
                 <XAxis dataKey="day" fontSize={11} stroke="hsl(var(--muted-foreground))" />
                 <YAxis fontSize={11} stroke="hsl(var(--muted-foreground))" allowDecimals={false} />
-                <Tooltip contentStyle={{ background: "hsl(var(--popover))", border: "1px solid hsl(var(--border))", fontSize: 12 }} />
+                <Tooltip contentStyle={{ background: "hsl(var(--popover))", border: "1px solid rgba(255,255,255,0.1)", fontSize: 12 }} />
                 <Line type="monotone" dataKey="count" stroke={CHART_COLORS[0]} strokeWidth={2} dot={{ r: 4 }} name="Incidents" />
               </LineChart>
             </ResponsiveContainer>
-          </Card>
+          </div>
 
           {/* Response time table */}
-          <Card className="p-4">
+          <div className={cn(glass, "p-4")}>
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-sm font-semibold">Response Time by Severity</h3>
-              <Button size="sm" variant="outline" onClick={() => exportCSV(incidentBySeverity, "incident-response.csv")}>
+              <Button size="sm" variant="outline" className="border-white/10 hover:bg-white/[0.06]" onClick={() => exportCSV(incidentBySeverity, "incident-response.csv")}>
                 <Download className="h-3 w-3 mr-1" /> CSV
               </Button>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
-                <thead className="border-b bg-muted">
+                <thead className="border-b border-white/[0.08]">
                   <tr>
                     {["Severity","Total","Resolved","In Progress","Open","Avg Response (hrs)"].map((h) => (
-                      <th key={h} className="px-3 py-2 text-left font-medium">{h}</th>
+                      <th key={h} className="px-3 py-2 text-left font-medium text-muted-foreground text-xs uppercase tracking-wider">{h}</th>
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border/60">
+                <tbody className="divide-y divide-white/[0.05]">
                   {incidentBySeverity.map((s: any) => (
-                    <tr key={s.severity} className="hover:bg-muted/40">
+                    <tr key={s.severity} className="hover:bg-white/[0.03] transition-colors">
                       <td className="px-3 py-2 capitalize font-medium">
                         <span className="inline-flex items-center gap-1.5">
                           <span className="h-2 w-2 rounded-full" style={{ background: SEVERITY_COLORS[s.severity] }} />
@@ -410,9 +414,9 @@ export default function Analytics() {
                         </span>
                       </td>
                       <td className="px-3 py-2 font-mono">{s.total}</td>
-                      <td className="px-3 py-2 font-mono text-green-600">{s.resolved}</td>
-                      <td className="px-3 py-2 font-mono text-orange-500">{s.in_progress}</td>
-                      <td className="px-3 py-2 font-mono text-red-500">{s.open}</td>
+                      <td className="px-3 py-2 font-mono text-emerald-400">{s.resolved}</td>
+                      <td className="px-3 py-2 font-mono text-amber-400">{s.in_progress}</td>
+                      <td className="px-3 py-2 font-mono text-red-400">{s.open}</td>
                       <td className="px-3 py-2 font-mono">{s.avg_hrs}</td>
                     </tr>
                   ))}
@@ -422,15 +426,15 @@ export default function Analytics() {
                 </tbody>
               </table>
             </div>
-          </Card>
+          </div>
 
           {/* Drill-down */}
-          <Card className="p-4">
+          <div className={cn(glass, "p-4")}>
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-sm font-semibold">Drill-down Analysis</h3>
               <div className="flex items-center gap-2">
                 <Select value={drillDimension} onValueChange={(v: any) => { setDrillDimension(v); setDrillData(null); }}>
-                  <SelectTrigger className="w-36"><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="w-36 bg-white/[0.04] border-white/[0.08]"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="severity">By Severity</SelectItem>
                     <SelectItem value="status">By Status</SelectItem>
@@ -440,7 +444,7 @@ export default function Analytics() {
                 </Select>
                 <Button size="sm" onClick={performDrillDown}>Analyze</Button>
                 {drillData && (
-                  <Button size="sm" variant="outline" onClick={() => exportCSV(drillData, `drilldown-${drillDimension}.csv`)}>
+                  <Button size="sm" variant="outline" className="border-white/10" onClick={() => exportCSV(drillData, `drilldown-${drillDimension}.csv`)}>
                     <Download className="h-3 w-3 mr-1" /> CSV
                   </Button>
                 )}
@@ -449,16 +453,16 @@ export default function Analytics() {
             {drillData ? (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
-                  <thead className="border-b bg-muted">
+                  <thead className="border-b border-white/[0.08]">
                     <tr>
-                      <th className="px-3 py-2 text-left">Category</th>
-                      <th className="px-3 py-2 text-right">Count</th>
-                      <th className="px-3 py-2 text-right">Share</th>
+                      <th className="px-3 py-2 text-left text-xs uppercase tracking-wider text-muted-foreground">Category</th>
+                      <th className="px-3 py-2 text-right text-xs uppercase tracking-wider text-muted-foreground">Count</th>
+                      <th className="px-3 py-2 text-right text-xs uppercase tracking-wider text-muted-foreground">Share</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-border/60">
+                  <tbody className="divide-y divide-white/[0.05]">
                     {drillData.map((row) => (
-                      <tr key={row.name} className="hover:bg-muted/40">
+                      <tr key={row.name} className="hover:bg-white/[0.03] transition-colors">
                         <td className="px-3 py-2 capitalize">{row.name}</td>
                         <td className="px-3 py-2 text-right font-mono">{row.count}</td>
                         <td className="px-3 py-2 text-right font-mono">{row.pct}%</td>
@@ -470,31 +474,31 @@ export default function Analytics() {
             ) : (
               <p className="text-sm text-muted-foreground text-center py-6">Select a dimension and click Analyze</p>
             )}
-          </Card>
+          </div>
         </TabsContent>
 
         {/* ── RESOURCES ──────────────────────────────────────────────────── */}
         <TabsContent value="resources" className="mt-4 space-y-4">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <Card className="p-4">
+            <div className={cn(glass, "p-4")}>
               <h3 className="text-sm font-semibold mb-3">Stock by Category</h3>
               <ResponsiveContainer width="100%" height={260}>
                 <BarChart data={resourceByCategory}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
                   <XAxis dataKey="name" fontSize={11} stroke="hsl(var(--muted-foreground))" />
                   <YAxis fontSize={11} stroke="hsl(var(--muted-foreground))" />
-                  <Tooltip contentStyle={{ background: "hsl(var(--popover))", border: "1px solid hsl(var(--border))", fontSize: 12 }} />
+                  <Tooltip contentStyle={{ background: "hsl(var(--popover))", border: "1px solid rgba(255,255,255,0.1)", fontSize: 12 }} />
                   <Bar dataKey="value" fill={CHART_COLORS[1]} name="Quantity" radius={[4,4,0,0]} />
                 </BarChart>
               </ResponsiveContainer>
-            </Card>
+            </div>
 
-            <Card className="p-4">
+            <div className={cn(glass, "p-4")}>
               <h3 className="text-sm font-semibold mb-3">Resource Health Summary</h3>
               <div className="space-y-3 pt-2">
                 {["stable","low","critical"].map((s) => {
                   const count = resourceStats.filter((r: any) => r.health === s).length;
-                  const color = s === "stable" ? "text-green-600" : s === "low" ? "text-yellow-600" : "text-red-600";
+                  const color = s === "stable" ? "text-emerald-400" : s === "low" ? "text-amber-400" : "text-red-400";
                   return (
                     <div key={s} className="flex items-center justify-between">
                       <span className={`capitalize text-sm font-medium ${color}`}>{s}</span>
@@ -502,42 +506,47 @@ export default function Analytics() {
                     </div>
                   );
                 })}
-                <div className="border-t pt-2 text-sm text-muted-foreground flex justify-between">
+                <div className="border-t border-white/[0.08] pt-2 text-sm text-muted-foreground flex justify-between">
                   <span>Total Resources</span>
                   <span className="font-mono">{resourceStats.length}</span>
                 </div>
               </div>
-            </Card>
+            </div>
           </div>
 
-          <Card className="p-4">
+          <div className={cn(glass, "p-4")}>
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-sm font-semibold">Resource Utilization Report</h3>
-              <Button size="sm" variant="outline" onClick={() => exportCSV(resourceStats.map((r: any) => ({ name: r.name, category: r.category, quantity: r.quantity, threshold: r.threshold, utilization_pct: r.utilization_pct, health: r.health })), "resources.csv")}>
+              <Button size="sm" variant="outline" className="border-white/10 hover:bg-white/[0.06]" onClick={() => exportCSV(resourceStats.map((r: any) => ({ name: r.name, category: r.category, quantity: r.quantity, threshold: r.threshold, utilization_pct: r.utilization_pct, health: r.health })), "resources.csv")}>
                 <Download className="h-3 w-3 mr-1" /> CSV
               </Button>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
-                <thead className="border-b bg-muted">
+                <thead className="border-b border-white/[0.08]">
                   <tr>
                     {["Resource","Category","Quantity","Threshold","Utilization","Health"].map((h) => (
-                      <th key={h} className="px-3 py-2 text-left font-medium">{h}</th>
+                      <th key={h} className="px-3 py-2 text-left font-medium text-xs uppercase tracking-wider text-muted-foreground">{h}</th>
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border/60">
+                <tbody className="divide-y divide-white/[0.05]">
                   {resourceStats.map((r: any) => (
-                    <tr key={r.id} className="hover:bg-muted/40">
+                    <tr key={r.id} className="hover:bg-white/[0.03] transition-colors">
                       <td className="px-3 py-2 font-medium">{r.name}</td>
                       <td className="px-3 py-2 capitalize text-muted-foreground">{r.category ?? "—"}</td>
                       <td className="px-3 py-2 font-mono">{r.quantity}</td>
                       <td className="px-3 py-2 font-mono">{r.threshold}</td>
                       <td className="px-3 py-2 font-mono">{r.utilization_pct}%</td>
                       <td className="px-3 py-2">
-                        <Badge className={r.health === "critical" ? "bg-red-100 text-red-800" : r.health === "low" ? "bg-yellow-100 text-yellow-800" : "bg-green-100 text-green-800"}>
+                        <span className={cn(
+                          "text-[10px] uppercase font-semibold px-2 py-0.5 rounded-full",
+                          r.health === "critical" ? "bg-red-500/15 text-red-400 border border-red-500/30" :
+                          r.health === "low"      ? "bg-amber-500/15 text-amber-400 border border-amber-500/30" :
+                          "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
+                        )}>
                           {r.health}
-                        </Badge>
+                        </span>
                       </td>
                     </tr>
                   ))}
@@ -547,64 +556,64 @@ export default function Analytics() {
                 </tbody>
               </table>
             </div>
-          </Card>
+          </div>
         </TabsContent>
 
         {/* ── FINANCIAL ──────────────────────────────────────────────────── */}
         <TabsContent value="financial" className="mt-4 space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <StatTile label="Total Donations" value={`$${financialStats.donations.toLocaleString()}`} color="text-green-600" />
-            <StatTile label="Total Expenses"  value={`$${financialStats.expenses.toLocaleString()}`}  color="text-red-600" />
-            <StatTile label="Net Balance"     value={`$${financialStats.net.toLocaleString()}`}       color={financialStats.net >= 0 ? "text-green-600" : "text-red-600"} />
+            <StatTile label="Total Donations" value={`$${financialStats.donations.toLocaleString()}`} color="text-emerald-400" />
+            <StatTile label="Total Expenses"  value={`$${financialStats.expenses.toLocaleString()}`}  color="text-red-400" />
+            <StatTile label="Net Balance"     value={`$${financialStats.net.toLocaleString()}`}       color={financialStats.net >= 0 ? "text-emerald-400" : "text-red-400"} />
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <Card className="p-4">
+            <div className={cn(glass, "p-4")}>
               <h3 className="text-sm font-semibold mb-3">Monthly Trend</h3>
               <ResponsiveContainer width="100%" height={260}>
                 <LineChart data={financialStats.byMonth}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
                   <XAxis dataKey="month" fontSize={11} stroke="hsl(var(--muted-foreground))" />
                   <YAxis fontSize={11} stroke="hsl(var(--muted-foreground))" />
-                  <Tooltip contentStyle={{ background: "hsl(var(--popover))", border: "1px solid hsl(var(--border))", fontSize: 12 }} />
+                  <Tooltip contentStyle={{ background: "hsl(var(--popover))", border: "1px solid rgba(255,255,255,0.1)", fontSize: 12 }} />
                   <Legend />
                   <Line type="monotone" dataKey="donations" stroke="#22c55e" strokeWidth={2} dot={false} name="Donations" />
                   <Line type="monotone" dataKey="expenses"  stroke="#ef4444" strokeWidth={2} dot={false} name="Expenses" />
                 </LineChart>
               </ResponsiveContainer>
-            </Card>
+            </div>
 
-            <Card className="p-4">
+            <div className={cn(glass, "p-4")}>
               <h3 className="text-sm font-semibold mb-3">Expenses by Category</h3>
               <ResponsiveContainer width="100%" height={260}>
                 <PieChart>
                   <Pie data={financialStats.byCategory} dataKey="value" nameKey="name" outerRadius={90} label={({ name, percent }) => `${name} ${(percent*100).toFixed(0)}%`} labelLine={false}>
                     {financialStats.byCategory.map((_, i) => <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />)}
                   </Pie>
-                  <Tooltip contentStyle={{ background: "hsl(var(--popover))", border: "1px solid hsl(var(--border))", fontSize: 12 }} formatter={(v: any) => `$${Number(v).toLocaleString()}`} />
+                  <Tooltip contentStyle={{ background: "hsl(var(--popover))", border: "1px solid rgba(255,255,255,0.1)", fontSize: 12 }} formatter={(v: any) => `$${Number(v).toLocaleString()}`} />
                 </PieChart>
               </ResponsiveContainer>
-            </Card>
+            </div>
           </div>
 
-          <Card className="p-4">
+          <div className={cn(glass, "p-4")}>
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-sm font-semibold">Transaction Ledger</h3>
-              <Button size="sm" variant="outline" onClick={() => exportCSV(transactions.map((t: any) => ({ type: t.type, amount: t.amount, category: t.category, description: t.description, date: t.occurred_at })), "transactions.csv")}>
+              <Button size="sm" variant="outline" className="border-white/10 hover:bg-white/[0.06]" onClick={() => exportCSV(transactions.map((t: any) => ({ type: t.type, amount: t.amount, category: t.category, description: t.description, date: t.occurred_at })), "transactions.csv")}>
                 <Download className="h-3 w-3 mr-1" /> CSV
               </Button>
             </div>
-            <div className="divide-y divide-border/60 max-h-72 overflow-y-auto">
+            <div className="divide-y divide-white/[0.05] max-h-72 overflow-y-auto">
               {transactions.slice(0, 20).map((t: any) => (
                 <div key={t.id} className="flex items-center gap-3 py-2.5 px-1">
-                  <div className={t.type === "donation" ? "text-green-600" : "text-red-500"}>
+                  <div className={t.type === "donation" ? "text-emerald-400" : "text-red-400"}>
                     {t.type === "donation" ? <TrendingUp className="h-4 w-4" /> : <TrendingDown className="h-4 w-4" />}
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium truncate">{t.description ?? t.category}</p>
                     <p className="text-xs text-muted-foreground">{t.category} · {t.type}</p>
                   </div>
-                  <span className={`font-mono text-sm font-semibold ${t.type === "donation" ? "text-green-600" : "text-red-500"}`}>
+                  <span className={`font-mono text-sm font-semibold ${t.type === "donation" ? "text-emerald-400" : "text-red-400"}`}>
                     {t.type === "donation" ? "+" : "−"}${Number(t.amount).toLocaleString()}
                   </span>
                   <span className="hidden sm:block text-xs text-muted-foreground font-mono w-24 text-right">
@@ -614,98 +623,103 @@ export default function Analytics() {
               ))}
               {!transactions.length && <p className="py-6 text-center text-sm text-muted-foreground">No transactions yet</p>}
             </div>
-          </Card>
+          </div>
         </TabsContent>
 
         {/* ── APPROVALS ──────────────────────────────────────────────────── */}
         <TabsContent value="approvals" className="mt-4 space-y-4">
           <div className="grid grid-cols-3 gap-4">
-            <StatTile label="Pending"  value={approvalTotals.pending}  color="text-yellow-600" />
-            <StatTile label="Approved" value={approvalTotals.approved} color="text-green-600" />
-            <StatTile label="Rejected" value={approvalTotals.rejected} color="text-red-600" />
+            <StatTile label="Pending"  value={approvalTotals.pending}  color="text-amber-400" />
+            <StatTile label="Approved" value={approvalTotals.approved} color="text-emerald-400" />
+            <StatTile label="Rejected" value={approvalTotals.rejected} color="text-red-400" />
           </div>
 
-          <Card className="p-4">
+          <div className={cn(glass, "p-4")}>
             <h3 className="text-sm font-semibold mb-3">Approval Rate by Workflow Kind</h3>
             <ResponsiveContainer width="100%" height={220}>
               <BarChart data={approvalStats}>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
                 <XAxis dataKey="kind" fontSize={11} stroke="hsl(var(--muted-foreground))" />
                 <YAxis fontSize={11} stroke="hsl(var(--muted-foreground))" />
-                <Tooltip contentStyle={{ background: "hsl(var(--popover))", border: "1px solid hsl(var(--border))", fontSize: 12 }} />
+                <Tooltip contentStyle={{ background: "hsl(var(--popover))", border: "1px solid rgba(255,255,255,0.1)", fontSize: 12 }} />
                 <Legend />
                 <Bar dataKey="approved" fill="#22c55e" name="Approved" stackId="a" />
                 <Bar dataKey="pending"  fill="#eab308" name="Pending"  stackId="a" />
                 <Bar dataKey="rejected" fill="#ef4444" name="Rejected" stackId="a" />
               </BarChart>
             </ResponsiveContainer>
-          </Card>
+          </div>
 
-          <Card className="p-4">
+          <div className={cn(glass, "p-4")}>
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-sm font-semibold">Workflow Breakdown</h3>
-              <Button size="sm" variant="outline" onClick={() => exportCSV(approvalStats, "approvals.csv")}>
+              <Button size="sm" variant="outline" className="border-white/10 hover:bg-white/[0.06]" onClick={() => exportCSV(approvalStats, "approvals.csv")}>
                 <Download className="h-3 w-3 mr-1" /> CSV
               </Button>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
               {approvalStats.map((s: any) => (
-                <div key={s.kind} className="border rounded-lg p-4">
+                <div key={s.kind} className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
                   <h4 className="font-semibold capitalize mb-3 text-sm">{s.kind}</h4>
                   <div className="space-y-1.5 text-sm">
-                    {[["Total", s.total, ""], ["Pending", s.pending, "text-yellow-600"], ["Approved", s.approved, "text-green-600"], ["Rejected", s.rejected, "text-red-600"]].map(([label, val, cls]) => (
+                    {[["Total", s.total, ""], ["Pending", s.pending, "text-amber-400"], ["Approved", s.approved, "text-emerald-400"], ["Rejected", s.rejected, "text-red-400"]].map(([label, val, cls]) => (
                       <div key={label as string} className="flex justify-between">
                         <span className="text-muted-foreground">{label}</span>
                         <span className={`font-mono font-semibold ${cls}`}>{val}</span>
                       </div>
                     ))}
-                    <div className="border-t pt-2 flex justify-between font-semibold">
+                    <div className="border-t border-white/[0.08] pt-2 flex justify-between font-semibold">
                       <span>Approval Rate</span>
-                      <span className="text-green-600">{s.approval_rate}%</span>
+                      <span className="text-emerald-400">{s.approval_rate}%</span>
                     </div>
                   </div>
                 </div>
               ))}
               {!approvalStats.length && <p className="text-sm text-muted-foreground py-4">No approvals yet</p>}
             </div>
-          </Card>
+          </div>
         </TabsContent>
 
         {/* ── TEAMS ──────────────────────────────────────────────────────── */}
         <TabsContent value="teams" className="mt-4 space-y-4">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <Card className="p-4">
+            <div className={cn(glass, "p-4")}>
               <h3 className="text-sm font-semibold mb-3">Teams by Status</h3>
               <ResponsiveContainer width="100%" height={240}>
                 <PieChart>
                   <Pie data={teamStats.byStatus} dataKey="value" nameKey="name" outerRadius={85} label={({ name, value }) => `${name} (${value})`} labelLine={false}>
                     {teamStats.byStatus.map((_, i) => <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />)}
                   </Pie>
-                  <Tooltip contentStyle={{ background: "hsl(var(--popover))", border: "1px solid hsl(var(--border))", fontSize: 12 }} />
+                  <Tooltip contentStyle={{ background: "hsl(var(--popover))", border: "1px solid rgba(255,255,255,0.1)", fontSize: 12 }} />
                 </PieChart>
               </ResponsiveContainer>
-            </Card>
+            </div>
 
-            <Card className="p-4">
+            <div className={cn(glass, "p-4")}>
               <h3 className="text-sm font-semibold mb-3">Team Roster</h3>
               <div className="space-y-2 max-h-64 overflow-y-auto">
                 {teamStats.list.map((t: any) => (
-                  <div key={t.id} className="flex items-center justify-between py-1.5 border-b border-border/40 last:border-0">
+                  <div key={t.id} className="flex items-center justify-between py-1.5 border-b border-white/[0.05] last:border-0">
                     <div>
                       <p className="text-sm font-medium">{t.name}</p>
                       <p className="text-xs text-muted-foreground capitalize">{t.type ?? "General"}</p>
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="text-xs text-muted-foreground font-mono">{t.members ?? 0} members</span>
-                      <Badge className={t.status === "available" ? "bg-green-100 text-green-800" : t.status === "deployed" ? "bg-blue-100 text-blue-800" : "bg-gray-100 text-gray-800"}>
+                      <span className={cn(
+                        "text-[10px] uppercase font-semibold px-2 py-0.5 rounded-full",
+                        t.status === "available" ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30" :
+                        t.status === "deployed"  ? "bg-blue-500/15 text-blue-400 border border-blue-500/30" :
+                        "bg-white/10 text-slate-400 border border-white/15"
+                      )}>
                         {t.status}
-                      </Badge>
+                      </span>
                     </div>
                   </div>
                 ))}
                 {!teamStats.list.length && <p className="text-sm text-muted-foreground py-4 text-center">No teams yet</p>}
               </div>
-            </Card>
+            </div>
           </div>
         </TabsContent>
 
@@ -714,46 +728,51 @@ export default function Analytics() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <StatTile label="Total Hospitals" value={hospitals.length} />
             <StatTile label="Total Patients"  value={patients.length} />
-            <StatTile label="Operational"     value={hospitals.filter((h: any) => h.status === "operational").length} color="text-green-600" />
+            <StatTile label="Operational"     value={hospitals.filter((h: any) => h.status === "operational").length} color="text-emerald-400" />
           </div>
 
-          <Card className="p-4">
+          <div className={cn(glass, "p-4")}>
             <h3 className="text-sm font-semibold mb-3">Bed Utilization by Hospital</h3>
             <ResponsiveContainer width="100%" height={240}>
               <BarChart data={hospitalStats}>
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
                 <XAxis dataKey="name" fontSize={10} stroke="hsl(var(--muted-foreground))" />
                 <YAxis fontSize={11} stroke="hsl(var(--muted-foreground))" unit="%" domain={[0,100]} />
-                <Tooltip contentStyle={{ background: "hsl(var(--popover))", border: "1px solid hsl(var(--border))", fontSize: 12 }} formatter={(v: any) => `${v}%`} />
+                <Tooltip contentStyle={{ background: "hsl(var(--popover))", border: "1px solid rgba(255,255,255,0.1)", fontSize: 12 }} formatter={(v: any) => `${v}%`} />
                 <Bar dataKey="bed_utilization" fill={CHART_COLORS[3]} name="Bed Utilization %" radius={[4,4,0,0]} />
               </BarChart>
             </ResponsiveContainer>
-          </Card>
+          </div>
 
-          <Card className="p-4">
+          <div className={cn(glass, "p-4")}>
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-sm font-semibold">Hospital Capacity Report</h3>
-              <Button size="sm" variant="outline" onClick={() => exportCSV(hospitalStats.map((h: any) => ({ name: h.name, status: h.status, total_beds: h.total_beds, available_beds: h.available_beds, bed_utilization: h.bed_utilization + "%", patients: h.patient_count })), "hospitals.csv")}>
+              <Button size="sm" variant="outline" className="border-white/10 hover:bg-white/[0.06]" onClick={() => exportCSV(hospitalStats.map((h: any) => ({ name: h.name, status: h.status, total_beds: h.total_beds, available_beds: h.available_beds, bed_utilization: h.bed_utilization + "%", patients: h.patient_count })), "hospitals.csv")}>
                 <Download className="h-3 w-3 mr-1" /> CSV
               </Button>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
-                <thead className="border-b bg-muted">
+                <thead className="border-b border-white/[0.08]">
                   <tr>
                     {["Hospital","Status","Total Beds","Available","Utilization","Patients"].map((h) => (
-                      <th key={h} className="px-3 py-2 text-left font-medium">{h}</th>
+                      <th key={h} className="px-3 py-2 text-left font-medium text-xs uppercase tracking-wider text-muted-foreground">{h}</th>
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border/60">
+                <tbody className="divide-y divide-white/[0.05]">
                   {hospitalStats.map((h: any) => (
-                    <tr key={h.id} className="hover:bg-muted/40">
+                    <tr key={h.id} className="hover:bg-white/[0.03] transition-colors">
                       <td className="px-3 py-2 font-medium">{h.name}</td>
                       <td className="px-3 py-2">
-                        <Badge className={h.status === "operational" ? "bg-green-100 text-green-800" : h.status === "at_capacity" ? "bg-yellow-100 text-yellow-800" : "bg-red-100 text-red-800"}>
+                        <span className={cn(
+                          "text-[10px] uppercase font-semibold px-2 py-0.5 rounded-full",
+                          h.status === "operational" ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30" :
+                          h.status === "at_capacity" ? "bg-amber-500/15 text-amber-400 border border-amber-500/30" :
+                          "bg-red-500/15 text-red-400 border border-red-500/30"
+                        )}>
                           {h.status}
-                        </Badge>
+                        </span>
                       </td>
                       <td className="px-3 py-2 font-mono">{h.total_beds}</td>
                       <td className="px-3 py-2 font-mono">{h.available_beds}</td>
@@ -767,22 +786,22 @@ export default function Analytics() {
                 </tbody>
               </table>
             </div>
-          </Card>
+          </div>
         </TabsContent>
 
         {/* ── AUDIT LOG ──────────────────────────────────────────────────── */}
         <TabsContent value="audit" className="mt-4 space-y-4">
-          <Card className="p-4">
+          <div className={cn(glass, "p-4")}>
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-sm font-semibold flex items-center gap-2">
-                <AlertTriangle className="h-4 w-4 text-yellow-500" /> System Audit Trail
+                <AlertTriangle className="h-4 w-4 text-amber-400" /> System Audit Trail
               </h3>
-              <Button size="sm" variant="outline" onClick={() => exportCSV((recentAudit as any[]).map((l: any) => ({ action: l.action, table: l.table_name, user: l.user_id, timestamp: l.created_at })), "audit-log.csv")}>
+              <Button size="sm" variant="outline" className="border-white/10 hover:bg-white/[0.06]" onClick={() => exportCSV((recentAudit as any[]).map((l: any) => ({ action: l.action, table: l.table_name, user: l.user_id, timestamp: l.created_at })), "audit-log.csv")}>
                 <Download className="h-3 w-3 mr-1" /> CSV
               </Button>
             </div>
             {recentAudit.length > 0 ? (
-              <div className="divide-y divide-border/60 max-h-96 overflow-y-auto">
+              <div className="divide-y divide-white/[0.05] max-h-96 overflow-y-auto">
                 {(recentAudit as any[]).map((log: any, i: number) => (
                   <div key={log.id ?? i} className="py-2.5 flex items-start gap-3">
                     <Clock className="h-3.5 w-3.5 text-muted-foreground mt-0.5 shrink-0" />
@@ -800,13 +819,13 @@ export default function Analytics() {
                 No audit logs yet. Logs appear here as users perform actions.
               </p>
             )}
-          </Card>
+          </div>
         </TabsContent>
       </Tabs>
 
       {/* FABs: Print Report + Save Report */}
       <div className="fixed bottom-6 right-6 flex items-center gap-2">
-        <Button size="lg" variant="outline" className="shadow-lg bg-background"
+        <Button size="lg" variant="outline" className="shadow-lg bg-background border-white/10 hover:bg-white/[0.06]"
           onClick={() => window.print()}>
           <Printer className="h-4 w-4 mr-2" /> Print Report
         </Button>
@@ -816,19 +835,19 @@ export default function Analytics() {
               <Save className="h-4 w-4 mr-2" /> Save Report
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-sm">
+          <DialogContent className="max-w-sm border-white/[0.08]">
             <DialogHeader>
               <DialogTitle>Save Custom Report</DialogTitle>
             </DialogHeader>
             <div className="space-y-4 pt-2">
               <div>
-                <Label className="text-xs">Report Name</Label>
-                <Input value={reportName} onChange={(e) => setReportName(e.target.value)} placeholder="e.g. Monthly Incident Summary" />
+                <Label className="text-xs text-muted-foreground">Report Name</Label>
+                <Input value={reportName} onChange={(e) => setReportName(e.target.value)} placeholder="e.g. Monthly Incident Summary" className="bg-white/[0.04] border-white/[0.08] mt-1" />
               </div>
               <div>
-                <Label className="text-xs">Report Type</Label>
+                <Label className="text-xs text-muted-foreground">Report Type</Label>
                 <Select value={reportType} onValueChange={setReportType}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="bg-white/[0.04] border-white/[0.08] mt-1"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="incidents">Incidents</SelectItem>
                     <SelectItem value="resources">Resources</SelectItem>
@@ -840,7 +859,7 @@ export default function Analytics() {
                   </SelectContent>
                 </Select>
               </div>
-              <div className="text-xs text-muted-foreground bg-muted rounded p-2">
+              <div className="text-xs text-muted-foreground bg-white/[0.04] border border-white/[0.08] rounded-lg p-2">
                 Active filters will be saved with this report configuration.
               </div>
               <Button onClick={saveReport} disabled={saveBusy} className="w-full">

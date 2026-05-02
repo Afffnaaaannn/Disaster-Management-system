@@ -6,8 +6,6 @@ import { Shield, Download, Users } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
@@ -16,6 +14,9 @@ import { formatDistanceToNow } from "date-fns";
 import { api } from "@/lib/api-client";
 import { useLiveTable } from "@/hooks/useLiveData";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
+import { motion } from "framer-motion";
+import { staggerContainer, staggerItem } from "@/lib/motion";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 interface UserRow {
@@ -39,21 +40,18 @@ const Admin = () => {
   const { role, user } = useApp();
   const isAdmin = role === "admin";
 
-  // Live data
   const { data: profiles }  = useLiveTable("profiles");
   const { data: roles }     = useLiveTable("user_roles");
   const { data: logs }      = useLiveTable("audit_logs", { orderBy: "created_at" });
   const { data: approvals } = useLiveTable("approvals");
 
-  // State
-  const [users, setUsers]           = useState<UserRow[]>([]);
+  const [users, setUsers]               = useState<UserRow[]>([]);
   const [filterAction, setFilterAction] = useState("");
   const [filterTable, setFilterTable]   = useState("");
   const [searchText, setSearchText]     = useState("");
   const [dateStart, setDateStart]       = useState<Date>();
   const [dateEnd, setDateEnd]           = useState<Date>();
 
-  // Build user list from profiles + roles
   useEffect(() => {
     const map = new Map<string, UserRow>();
     profiles.forEach((p) =>
@@ -67,7 +65,6 @@ const Admin = () => {
     setUsers(Array.from(map.values()));
   }, [profiles, roles]);
 
-  // Set user role
   const setUserRole = async (userId: string, newRole: AppRole) => {
     if (!isAdmin) return toast.error("Admin only");
     try {
@@ -78,7 +75,6 @@ const Admin = () => {
     }
   };
 
-  // Filter options
   const actionOptions = useMemo(() => {
     const s = new Set<string>();
     logs.forEach((l: AuditLog) => s.add(l.action));
@@ -91,60 +87,51 @@ const Admin = () => {
     return Array.from(s).sort();
   }, [logs]);
 
-  // Filtered logs
   const filteredLogs = useMemo(() => {
     return (logs as AuditLog[]).filter((log) => {
-      const matchAction     = !filterAction || log.action === filterAction;
-      const matchTable      = !filterTable  || log.target_type === filterTable;
-      const matchSearch     = !searchText   ||
+      const matchAction    = !filterAction || log.action === filterAction;
+      const matchTable     = !filterTable  || log.target_type === filterTable;
+      const matchSearch    = !searchText   ||
         log.action.toLowerCase().includes(searchText.toLowerCase()) ||
         log.target_type?.toLowerCase().includes(searchText.toLowerCase()) ||
         log.target_id?.toLowerCase().includes(searchText.toLowerCase());
-      const matchDateStart  = !dateStart || new Date(log.created_at) >= dateStart;
-      const matchDateEnd    = !dateEnd   || new Date(log.created_at) <= dateEnd;
+      const matchDateStart = !dateStart || new Date(log.created_at) >= dateStart;
+      const matchDateEnd   = !dateEnd   || new Date(log.created_at) <= dateEnd;
       return matchAction && matchTable && matchSearch && matchDateStart && matchDateEnd;
     });
   }, [logs, filterAction, filterTable, searchText, dateStart, dateEnd]);
 
-  // Audit stats for chart
   const auditStats = useMemo(() => {
     const map: Record<string, number> = {};
     (logs as AuditLog[]).forEach((l) => { map[l.action] = (map[l.action] ?? 0) + 1; });
     return Object.entries(map).map(([action, count]) => ({ action, count })).sort((a, b) => b.count - a.count);
   }, [logs]);
 
-  // Approval stats
   const approvalStats = useMemo(() => {
     let pending = 0, approved = 0, rejected = 0, withReason = 0, withoutReason = 0;
     approvals.forEach((a: any) => {
-      if (a.status === "pending")  pending++;
+      if (a.status === "pending")       pending++;
       else if (a.status === "approved") approved++;
-      else rejected++;
+      else                              rejected++;
       if (a.reason || a.reviewer_comments) withReason++; else withoutReason++;
     });
     return { pending, approved, rejected, withReason, withoutReason };
   }, [approvals]);
 
-  // Export CSV
   const exportLogs = () => {
     const rows = [
       ["Timestamp", "User", "Action", "Table", "Target ID", "Details"],
       ...filteredLogs.map((l) => [
         new Date(l.created_at).toLocaleString(),
         l.actor_id?.slice(0, 8) || "system",
-        l.action,
-        l.target_type || "—",
-        l.target_id   || "—",
+        l.action, l.target_type || "—", l.target_id || "—",
         JSON.stringify(l.metadata || {}),
       ]),
     ].map((row) => row.map((c) => `"${c}"`).join(",")).join("\n");
-
     const blob = new Blob([rows], { type: "text/csv" });
     const url  = URL.createObjectURL(blob);
     const a    = document.createElement("a");
-    a.href     = url;
-    a.download = `audit-logs-${new Date().toISOString().split("T")[0]}.csv`;
-    a.click();
+    a.href = url; a.download = `audit-logs-${new Date().toISOString().split("T")[0]}.csv`; a.click();
     URL.revokeObjectURL(url);
     toast.success("Audit logs exported");
   };
@@ -158,29 +145,28 @@ const Admin = () => {
       ["Data Integrity",    "COMPLIANT"],
       ["Total Log Records", String(logs.length)],
     ].map((r) => r.map((c) => `"${c}"`).join(",")).join("\n");
-
     const blob = new Blob([rows], { type: "text/csv" });
     const url  = URL.createObjectURL(blob);
     const a    = document.createElement("a");
-    a.href     = url;
-    a.download = `compliance-report-${new Date().toISOString().split("T")[0]}.csv`;
-    a.click();
+    a.href = url; a.download = `compliance-report-${new Date().toISOString().split("T")[0]}.csv`; a.click();
     URL.revokeObjectURL(url);
     toast.success("Compliance report generated");
   };
 
-  const getActionColor = (action: string) => {
-    if (action.includes("CREATE") || action === "INSERT") return "bg-green-100 text-green-800";
-    if (action.includes("UPDATE")) return "bg-blue-100 text-blue-800";
-    if (action.includes("DELETE")) return "bg-red-100 text-red-800";
-    return "bg-gray-100 text-gray-800";
+  const getActionBadge = (action: string) => {
+    if (action.includes("CREATE") || action === "INSERT") return "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30";
+    if (action.includes("UPDATE")) return "bg-blue-500/15 text-blue-400 border border-blue-500/30";
+    if (action.includes("DELETE")) return "bg-red-500/15 text-red-400 border border-red-500/30";
+    return "bg-white/10 text-slate-400 border border-white/15";
   };
+
+  const glasspanel = "rounded-xl border border-white/10 bg-white/[0.03] backdrop-blur-sm";
 
   // ── Render ──────────────────────────────────────────────────────────────────
   return (
-    <PagePlaceholder title="Administration & Audit" subtitle="User management, audit logging, and compliance" icon={Shield}>
+    <PagePlaceholder title="Administration & Audit" subtitle="User management, audit logging, and compliance" icon={Shield} accentColor="text-violet-400">
       <Tabs defaultValue="users" className="w-full">
-        <TabsList className="grid grid-cols-4 w-full">
+        <TabsList className="grid grid-cols-4 w-full mb-2">
           <TabsTrigger value="users">Users</TabsTrigger>
           <TabsTrigger value="audit">Audit Logs</TabsTrigger>
           <TabsTrigger value="approvals">Approvals</TabsTrigger>
@@ -188,21 +174,23 @@ const Admin = () => {
         </TabsList>
 
         {/* ── USER MANAGEMENT ─────────────────────────────────────────────── */}
-        <TabsContent value="users" className="mt-6">
-          <Card className="p-4">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-sm font-semibold flex items-center gap-2">
-                <Users className="h-4 w-4" /> User Management
-              </h3>
-              <span className="text-xs text-muted-foreground">{users.length} users</span>
+        <TabsContent value="users" className="mt-4">
+          <div className={cn(glasspanel, "overflow-hidden")}>
+            <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Users className="h-4 w-4 text-muted-foreground" />
+                <span className="text-sm font-semibold">User Management</span>
+              </div>
+              <span className="text-xs text-muted-foreground font-mono">{users.length} users</span>
             </div>
-            <div className="divide-y divide-border">
+            <motion.div variants={staggerContainer} initial="initial" animate="animate" className="divide-y divide-white/[0.05]">
               {users.map((u) => {
                 const initials = (u.display_name ?? "U")
                   .split(" ").map((p) => p[0]).join("").slice(0, 2).toUpperCase();
                 return (
-                  <div key={u.user_id} className="py-3 flex items-center gap-3 hover:bg-muted/40 px-2 rounded">
-                    <div className="h-9 w-9 rounded-full bg-muted grid place-items-center text-sm font-semibold shrink-0">
+                  <motion.div key={u.user_id} variants={staggerItem}
+                    className="py-3 flex items-center gap-3 hover:bg-white/[0.03] px-4 transition-colors">
+                    <div className="h-9 w-9 rounded-full bg-white/[0.08] border border-white/10 grid place-items-center text-sm font-semibold shrink-0">
                       {initials}
                     </div>
                     <div className="flex-1 min-w-0">
@@ -214,7 +202,7 @@ const Admin = () => {
                       onValueChange={(v) => setUserRole(u.user_id, v as AppRole)}
                       disabled={!isAdmin}
                     >
-                      <SelectTrigger className="h-8 w-[180px] text-xs">
+                      <SelectTrigger className="h-8 w-[180px] text-xs bg-white/[0.04] border-white/10">
                         <SelectValue placeholder="No role" />
                       </SelectTrigger>
                       <SelectContent>
@@ -223,37 +211,37 @@ const Admin = () => {
                         ))}
                       </SelectContent>
                     </Select>
-                  </div>
+                  </motion.div>
                 );
               })}
               {users.length === 0 && (
-                <p className="py-6 text-center text-sm text-muted-foreground">No users yet.</p>
+                <div className="py-10 text-center text-sm text-muted-foreground">No users yet.</div>
               )}
-            </div>
-          </Card>
+            </motion.div>
+          </div>
         </TabsContent>
 
         {/* ── AUDIT LOG ───────────────────────────────────────────────────── */}
-        <TabsContent value="audit" className="mt-6 space-y-4">
-          {/* Filter bar */}
-          <Card className="p-4">
+        <TabsContent value="audit" className="mt-4 space-y-4">
+          <div className={cn(glasspanel, "p-4")}>
+            <p className="text-[10px] uppercase tracking-widest font-mono text-muted-foreground mb-3">Filters</p>
             <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
               <div>
-                <Label className="text-xs uppercase">From</Label>
-                <Input type="date" className="h-8" onChange={(e) => setDateStart(e.target.value ? new Date(e.target.value) : undefined)} />
+                <Label className="text-[10px] uppercase text-muted-foreground">From</Label>
+                <Input type="date" className="h-8 bg-white/[0.04] border-white/10 mt-1" onChange={(e) => setDateStart(e.target.value ? new Date(e.target.value) : undefined)} />
               </div>
               <div>
-                <Label className="text-xs uppercase">To</Label>
-                <Input type="date" className="h-8" onChange={(e) => setDateEnd(e.target.value ? new Date(e.target.value) : undefined)} />
+                <Label className="text-[10px] uppercase text-muted-foreground">To</Label>
+                <Input type="date" className="h-8 bg-white/[0.04] border-white/10 mt-1" onChange={(e) => setDateEnd(e.target.value ? new Date(e.target.value) : undefined)} />
               </div>
               <div>
-                <Label className="text-xs uppercase">Search</Label>
-                <Input placeholder="Search…" value={searchText} onChange={(e) => setSearchText(e.target.value)} className="h-8" />
+                <Label className="text-[10px] uppercase text-muted-foreground">Search</Label>
+                <Input placeholder="Search…" value={searchText} onChange={(e) => setSearchText(e.target.value)} className="h-8 bg-white/[0.04] border-white/10 mt-1" />
               </div>
               <div>
-                <Label className="text-xs uppercase">Action</Label>
+                <Label className="text-[10px] uppercase text-muted-foreground">Action</Label>
                 <Select value={filterAction} onValueChange={setFilterAction}>
-                  <SelectTrigger className="h-8"><SelectValue placeholder="All" /></SelectTrigger>
+                  <SelectTrigger className="h-8 bg-white/[0.04] border-white/10 mt-1"><SelectValue placeholder="All" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="">All Actions</SelectItem>
                     {actionOptions.map((a) => <SelectItem key={a} value={a}>{a}</SelectItem>)}
@@ -261,9 +249,9 @@ const Admin = () => {
                 </Select>
               </div>
               <div>
-                <Label className="text-xs uppercase">Table</Label>
+                <Label className="text-[10px] uppercase text-muted-foreground">Table</Label>
                 <Select value={filterTable} onValueChange={setFilterTable}>
-                  <SelectTrigger className="h-8"><SelectValue placeholder="All" /></SelectTrigger>
+                  <SelectTrigger className="h-8 bg-white/[0.04] border-white/10 mt-1"><SelectValue placeholder="All" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="">All Tables</SelectItem>
                     {tableOptions.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}
@@ -271,53 +259,53 @@ const Admin = () => {
                 </Select>
               </div>
               <div className="flex flex-col justify-end">
-                <Button size="sm" variant="outline" onClick={exportLogs} className="h-8">
+                <Button size="sm" variant="outline" onClick={exportLogs} className="h-8 border-white/10 mt-1">
                   <Download className="h-3 w-3 mr-1" /> Export
                 </Button>
               </div>
             </div>
-            <p className="text-xs text-muted-foreground mt-2">
+            <p className="text-xs text-muted-foreground/60 mt-3 font-mono">
               Showing {filteredLogs.length} of {logs.length} entries
             </p>
-          </Card>
+          </div>
 
-          {/* Action frequency chart */}
           {auditStats.length > 0 && (
-            <Card className="p-4">
-              <h3 className="text-sm font-semibold mb-3">Action Frequency</h3>
+            <div className={cn(glasspanel, "p-4")}>
+              <h3 className="text-sm font-semibold mb-4">Action Frequency</h3>
               <ResponsiveContainer width="100%" height={180}>
                 <BarChart data={auditStats}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
                   <XAxis dataKey="action" fontSize={11} stroke="hsl(var(--muted-foreground))" />
                   <YAxis fontSize={11} stroke="hsl(var(--muted-foreground))" allowDecimals={false} />
-                  <Tooltip contentStyle={{ background: "hsl(var(--popover))", border: "1px solid hsl(var(--border))", fontSize: 12 }} />
-                  <Bar dataKey="count" fill="hsl(var(--primary))" radius={[4,4,0,0]} />
+                  <Tooltip contentStyle={{ background: "hsl(var(--popover))", border: "1px solid rgba(255,255,255,0.1)", fontSize: 12 }} />
+                  <Bar dataKey="count" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
-            </Card>
+            </div>
           )}
 
-          {/* Log list */}
-          <Card className="p-0 overflow-hidden">
-            <div className="max-h-[600px] overflow-y-auto divide-y divide-border">
+          <div className={cn(glasspanel, "overflow-hidden")}>
+            <div className="max-h-[600px] overflow-y-auto divide-y divide-white/[0.05]">
               {filteredLogs.length > 0 ? (
                 filteredLogs.slice(0, 100).map((log) => (
-                  <div key={log.id} className="px-4 py-3 hover:bg-muted/40">
+                  <div key={log.id} className="px-4 py-3 hover:bg-white/[0.03] transition-colors">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap mb-1">
-                          <Badge className={getActionColor(log.action)}>{log.action}</Badge>
+                          <span className={cn("text-[10px] uppercase font-semibold px-2 py-0.5 rounded-full", getActionBadge(log.action))}>
+                            {log.action}
+                          </span>
                           {log.target_type && <span className="text-xs text-muted-foreground">{log.target_type}</span>}
-                          {log.target_id && <span className="text-xs font-mono text-muted-foreground">{log.target_id.slice(0, 8)}…</span>}
+                          {log.target_id && <span className="text-xs font-mono text-muted-foreground/60">{log.target_id.slice(0, 8)}…</span>}
                         </div>
-                        <p className="text-xs text-muted-foreground font-mono">
+                        <p className="text-xs text-muted-foreground/60 font-mono">
                           {log.actor_id?.slice(0, 8) ?? "system"} · {formatDistanceToNow(new Date(log.created_at), { addSuffix: true })}
                         </p>
                       </div>
                       {log.metadata && (
                         <details className="text-[10px] shrink-0">
                           <summary className="cursor-pointer text-muted-foreground hover:text-foreground">Details</summary>
-                          <pre className="mt-2 p-2 bg-muted rounded text-[9px] overflow-auto max-h-32 w-48">
+                          <pre className="mt-2 p-2 bg-white/[0.04] rounded-lg text-[9px] overflow-auto max-h-32 w-48 border border-white/10">
                             {JSON.stringify(log.metadata, null, 2)}
                           </pre>
                         </details>
@@ -326,108 +314,103 @@ const Admin = () => {
                   </div>
                 ))
               ) : (
-                <p className="px-4 py-6 text-center text-sm text-muted-foreground">No audit logs found.</p>
+                <p className="px-4 py-10 text-center text-sm text-muted-foreground">No audit logs found.</p>
               )}
             </div>
-          </Card>
+          </div>
         </TabsContent>
 
         {/* ── APPROVALS ───────────────────────────────────────────────────── */}
-        <TabsContent value="approvals" className="mt-6">
-          <Card className="p-4">
+        <TabsContent value="approvals" className="mt-4">
+          <div className={cn(glasspanel, "p-4")}>
             <h3 className="text-sm font-semibold mb-4">Approval Workflow Summary</h3>
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-6">
               {[
-                { label: "Pending",        value: approvalStats.pending,      color: "text-yellow-600" },
-                { label: "Approved",       value: approvalStats.approved,     color: "text-green-600"  },
-                { label: "Rejected",       value: approvalStats.rejected,     color: "text-red-600"    },
-                { label: "With Reason",    value: approvalStats.withReason,   color: "text-foreground" },
-                { label: "Without Reason", value: approvalStats.withoutReason, color: "text-foreground"},
-              ].map(({ label, value, color }) => (
-                <div key={label} className="border rounded-lg p-3 text-center">
-                  <p className="text-xs text-muted-foreground mb-1">{label}</p>
-                  <p className={`text-2xl font-bold ${color}`}>{value}</p>
+                { label: "Pending",        value: approvalStats.pending,       badge: "bg-amber-500/15 text-amber-400"   },
+                { label: "Approved",       value: approvalStats.approved,      badge: "bg-emerald-500/15 text-emerald-400" },
+                { label: "Rejected",       value: approvalStats.rejected,      badge: "bg-red-500/15 text-red-400"       },
+                { label: "With Reason",    value: approvalStats.withReason,    badge: "bg-white/10 text-slate-300"       },
+                { label: "Without Reason", value: approvalStats.withoutReason, badge: "bg-white/10 text-slate-300"       },
+              ].map(({ label, value, badge }) => (
+                <div key={label} className="rounded-xl border border-white/10 bg-white/[0.02] p-3 text-center">
+                  <p className="text-[10px] uppercase tracking-widest text-muted-foreground/70 font-mono mb-1">{label}</p>
+                  <p className={cn("text-2xl font-bold tabular-nums", badge.split(" ")[1])}>{value}</p>
                 </div>
               ))}
             </div>
 
-            <div className="divide-y divide-border max-h-96 overflow-y-auto">
+            <div className="divide-y divide-white/[0.05] max-h-96 overflow-y-auto">
               {approvals.slice(0, 30).map((a: any) => (
                 <div key={a.id} className="py-3 flex items-center justify-between gap-3">
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium truncate">{a.title}</p>
-                    <p className="text-xs text-muted-foreground capitalize">{a.kind} · {formatDistanceToNow(new Date(a.created_at), { addSuffix: true })}</p>
+                    <p className="text-xs text-muted-foreground/60 capitalize font-mono">
+                      {a.kind} · {formatDistanceToNow(new Date(a.created_at), { addSuffix: true })}
+                    </p>
                     {(a.reason || a.reviewer_comments) && (
-                      <p className="text-xs text-muted-foreground mt-0.5 italic">"{a.reason || a.reviewer_comments}"</p>
+                      <p className="text-xs text-muted-foreground/60 mt-0.5 italic">"{a.reason || a.reviewer_comments}"</p>
                     )}
                   </div>
-                  <Badge className={
-                    a.status === "approved" ? "bg-green-100 text-green-800" :
-                    a.status === "rejected" ? "bg-red-100 text-red-800" :
-                    "bg-yellow-100 text-yellow-800"
-                  }>
+                  <span className={cn(
+                    "text-[10px] uppercase font-semibold px-2 py-0.5 rounded-full shrink-0",
+                    a.status === "approved" ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30" :
+                    a.status === "rejected" ? "bg-red-500/15 text-red-400 border border-red-500/30" :
+                    "bg-amber-500/15 text-amber-400 border border-amber-500/30"
+                  )}>
                     {a.status}
-                  </Badge>
+                  </span>
                 </div>
               ))}
               {approvals.length === 0 && (
-                <p className="py-6 text-center text-sm text-muted-foreground">No approvals yet.</p>
+                <p className="py-8 text-center text-sm text-muted-foreground">No approvals yet.</p>
               )}
             </div>
-          </Card>
+          </div>
         </TabsContent>
 
         {/* ── COMPLIANCE ──────────────────────────────────────────────────── */}
-        <TabsContent value="compliance" className="mt-6 space-y-4">
-          <Card className="p-4">
-            <div className="flex items-center justify-between mb-4">
+        <TabsContent value="compliance" className="mt-4 space-y-4">
+          <div className={cn(glasspanel, "p-4")}>
+            <div className="flex items-center justify-between mb-5">
               <h3 className="text-sm font-semibold">Compliance Report</h3>
-              <Button variant="outline" size="sm" onClick={exportComplianceReport}>
+              <Button variant="outline" size="sm" onClick={exportComplianceReport} className="border-white/10 hover:bg-white/[0.06]">
                 <Download className="h-4 w-4 mr-2" /> Generate CSV
               </Button>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="border rounded-lg p-4">
-                <h4 className="font-semibold mb-3">Audit Coverage</h4>
-                <div className="space-y-2 text-sm">
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Total Records</span>
-                    <span className="font-mono">{logs.length}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Filtered Records</span>
-                    <span className="font-mono">{filteredLogs.length}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Date Range</span>
-                    <span className="font-mono text-xs">
-                      {logs.length > 0
+              <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
+                <h4 className="text-sm font-semibold mb-3">Audit Coverage</h4>
+                <div className="space-y-2.5 text-sm">
+                  {[
+                    { label: "Total Records",    value: logs.length },
+                    { label: "Filtered Records", value: filteredLogs.length },
+                    { label: "Date Range", value: logs.length > 0
                         ? `${new Date(Math.min(...(logs as AuditLog[]).map((l) => new Date(l.created_at).getTime()))).toLocaleDateString()} – ${new Date(Math.max(...(logs as AuditLog[]).map((l) => new Date(l.created_at).getTime()))).toLocaleDateString()}`
-                        : "—"}
-                    </span>
-                  </div>
+                        : "—" },
+                  ].map(({ label, value }) => (
+                    <div key={label} className="flex justify-between items-center">
+                      <span className="text-muted-foreground">{label}</span>
+                      <span className="font-mono text-xs">{value}</span>
+                    </div>
+                  ))}
                 </div>
               </div>
 
-              <div className="border rounded-lg p-4">
-                <h4 className="font-semibold mb-3">Compliance Status</h4>
-                <div className="space-y-2 text-sm">
-                  {[
-                    "Full Audit Trail",
-                    "Timestamped Logs",
-                    "Actor ID Present",
-                    "Data Integrity",
-                    "Role-Based Access",
-                  ].map((check) => (
+              <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
+                <h4 className="text-sm font-semibold mb-3">Compliance Status</h4>
+                <div className="space-y-2.5 text-sm">
+                  {["Full Audit Trail", "Timestamped Logs", "Actor ID Present", "Data Integrity", "Role-Based Access"].map((check) => (
                     <div key={check} className="flex justify-between items-center">
                       <span className="text-muted-foreground">{check}</span>
-                      <Badge className="bg-green-100 text-green-800">COMPLIANT</Badge>
+                      <span className="text-[10px] uppercase font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                        COMPLIANT
+                      </span>
                     </div>
                   ))}
                 </div>
               </div>
             </div>
-          </Card>
+          </div>
         </TabsContent>
       </Tabs>
     </PagePlaceholder>

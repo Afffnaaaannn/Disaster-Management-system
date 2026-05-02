@@ -242,7 +242,7 @@ export function createAuditTimeline(logs: any[]) {
 }
 
 export function detectAnomalies(auditLogs: any[]) {
-  const anomalies = [];
+  const anomalies: any[] = [];
 
   // Detect bulk operations
   const actorTimestamps: Record<string, number[]> = {};
