@@ -1,0 +1,278 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   EMERGENCY COMMAND CENTER — Dark Professional Design System
+   All colors HSL. Tokens only — never hardcode in components.
+   ============================================================ */
+
+@layer base {
+  :root {
+    /* Black and White Theme — Pure Monochrome Palette */
+    --background: 0 0% 5%;
+    --foreground: 0 0% 95%;
+
+    --card: 0 0% 10%;
+    --card-foreground: 0 0% 95%;
+
+    --popover: 0 0% 12%;
+    --popover-foreground: 0 0% 95%;
+
+    --primary: 0 0% 20%;
+    --primary-foreground: 0 0% 100%;
+    --primary-glow: 0 0% 40%;
+
+    --secondary: 0 0% 25%;
+    --secondary-foreground: 0 0% 95%;
+
+    --muted: 0 0% 30%;
+    --muted-foreground: 0 0% 65%;
+
+    --accent: 0 0% 35%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 0% 20%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 0 0% 20%;
+    --input: 0 0% 15%;
+    --ring: 0 0% 40%;
+
+    --radius: 0.625rem;
+
+    /* Severity scale (use as text-/bg-/border-) */
+    --critical: 0 0% 15%;
+    --critical-foreground: 0 0% 100%;
+    --high: 0 0% 20%;
+    --high-foreground: 0 0% 100%;
+    --medium: 0 0% 35%;
+    --medium-foreground: 0 0% 100%;
+    --low: 0 0% 45%;
+    --low-foreground: 0 0% 10%;
+    --info: 0 0% 25%;
+    --info-foreground: 0 0% 100%;
+
+    /* Status semantic */
+    --success: 0 0% 40%;
+    --warning: 0 0% 30%;
+
+    /* Surfaces */
+    --panel: 0 0% 8%;
+    --panel-elevated: 0 0% 12%;
+    --grid-line: 0 0% 18%;
+
+    /* Gradients */
+    --gradient-critical: linear-gradient(135deg, hsl(0 0% 15%), hsl(0 0% 10%));
+    --gradient-primary: linear-gradient(135deg, hsl(0 0% 20%), hsl(0 0% 40%));
+    --gradient-panel: linear-gradient(180deg, hsl(0 0% 10%), hsl(0 0% 5%));
+    --gradient-radar: radial-gradient(circle at center, hsl(0 0% 40% / 0.15), transparent 70%);
+
+    /* Shadows / glows */
+    --shadow-glow-critical: 0 0 24px hsl(0 0% 20% / 0.55), 0 0 48px hsl(0 0% 20% / 0.25);
+    --shadow-glow-primary: 0 0 20px hsl(0 0% 40% / 0.45);
+    --shadow-panel: 0 8px 32px hsl(0 0% 0% / 0.6);
+
+    /* Sidebar */
+    --sidebar-background: 0 0% 8%;
+    --sidebar-foreground: 0 0% 70%;
+    --sidebar-primary: 0 0% 30%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 0 0% 20%;
+    --sidebar-accent-foreground: 0 0% 95%;
+    --sidebar-border: 0 0% 20%;
+    --sidebar-ring: 0 0% 40%;
+
+    /* Motion */
+    --transition-base: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+
+    /* Disaster mode multipliers (overridden by .disaster-mode) */
+    --font-scale: 1;
+  }
+
+  /* Disaster Mode — bigger, louder, simplified */
+  .disaster-mode {
+    --font-scale: 1.15;
+    --background: 0 0% 3%;
+    --border: 0 0% 25%;
+    --ring: 0 0% 45%;
+  }
+
+  .disaster-mode body {
+    font-size: calc(1rem * var(--font-scale));
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html, body, #root {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    background-image:
+      radial-gradient(ellipse at top, hsl(199 92% 30% / 0.06), transparent 60%),
+      radial-gradient(ellipse at bottom right, hsl(0 84% 40% / 0.05), transparent 60%);
+  }
+
+  /* Subtle grid for "ops" feel */
+  .ops-grid {
+    background-image:
+      linear-gradient(hsl(var(--grid-line) / 0.4) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(var(--grid-line) / 0.4) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: hsl(var(--background)); }
+  ::-webkit-scrollbar-thumb { background: hsl(var(--border)); border-radius: 6px; }
+  ::-webkit-scrollbar-thumb:hover { background: hsl(var(--muted-foreground) / 0.5); }
+}
+
+@layer utilities {
+  .text-critical { color: hsl(var(--critical)); }
+  .bg-critical { background-color: hsl(var(--critical)); }
+  .border-critical { border-color: hsl(var(--critical)); }
+  .text-high { color: hsl(var(--high)); }
+  .bg-high { background-color: hsl(var(--high)); }
+  .text-medium { color: hsl(var(--medium)); }
+  .bg-medium { background-color: hsl(var(--medium)); }
+  .text-low { color: hsl(var(--low)); }
+  .bg-low { background-color: hsl(var(--low)); }
+  .text-info { color: hsl(var(--info)); }
+  .bg-info { background-color: hsl(var(--info)); }
+
+  .panel {
+    background: hsl(var(--panel));
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-panel);
+  }
+
+  .panel-elevated {
+    background: hsl(var(--panel-elevated));
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--radius);
+  }
+
+  .glow-critical { box-shadow: var(--shadow-glow-critical); }
+  .glow-primary { box-shadow: var(--shadow-glow-primary); }
+
+  .gradient-primary { background: var(--gradient-primary); }
+  .gradient-critical { background: var(--gradient-critical); }
+}
+
+/* ===== Animations ===== */
+@layer utilities {
+  @keyframes pulse-critical {
+    0%, 100% { box-shadow: 0 0 0 0 hsl(var(--critical) / 0.7); }
+    50% { box-shadow: 0 0 0 12px hsl(var(--critical) / 0); }
+  }
+  .animate-pulse-critical { animation: pulse-critical 1.6s ease-out infinite; }
+
+  @keyframes flash-bg {
+    0%, 100% { background-color: hsl(var(--critical) / 0.18); }
+    50% { background-color: hsl(var(--critical) / 0.42); }
+  }
+  .disaster-mode .animate-flash { animation: flash-bg 0.9s ease-in-out infinite; }
+
+  @keyframes radar-sweep {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .animate-radar { animation: radar-sweep 4s linear infinite; transform-origin: center; }
+
+  @keyframes ping-soft {
+    0% { transform: scale(1); opacity: 0.9; }
+    80%, 100% { transform: scale(2.4); opacity: 0; }
+  }
+  .animate-ping-soft { animation: ping-soft 1.8s cubic-bezier(0, 0, 0.2, 1) infinite; }
+
+  @keyframes slide-in-right {
+    from { transform: translateX(16px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+  .animate-slide-in { animation: slide-in-right 240ms ease-out; }
+}
+
+/* ===== Leaflet dark theming ===== */
+.leaflet-container {
+  background: hsl(var(--background)) !important;
+  font-family: inherit;
+}
+.leaflet-tile {
+  filter: brightness(0.55) invert(1) contrast(1.05) hue-rotate(190deg) saturate(0.4) brightness(0.95);
+}
+.leaflet-control-zoom a {
+  background: hsl(var(--panel-elevated)) !important;
+  color: hsl(var(--foreground)) !important;
+  border-color: hsl(var(--border)) !important;
+}
+.leaflet-control-attribution {
+  background: hsl(var(--background) / 0.7) !important;
+  color: hsl(var(--muted-foreground)) !important;
+}
+.leaflet-control-attribution a { color: hsl(var(--primary)) !important; }
+
+.incident-marker {
+  background: transparent;
+  border: none;
+}
+
+/* ===== Print / PDF Report =====
+   When the user clicks "Print Report" in Analytics, the browser's print
+   stylesheet activates.  The #mis-print-report div (hidden:print:block)
+   becomes visible; everything else — sidebar, topbar, tabs, FABs — is
+   suppressed so the output is a clean, A4-ready MIS document.
+   ============================================================ */
+@media print {
+  /* Hide the layout shell */
+  [data-sidebar],
+  [data-sidebar="sidebar-wrapper"],
+  header {
+    display: none !important;
+  }
+
+  /* Hide screen-only interactive chrome (FABs, filter bars, tabs, buttons) */
+  .fixed,
+  .print\:hidden {
+    display: none !important;
+  }
+
+  /* Reset dark theme — print on white */
+  html, body {
+    background: white !important;
+    color: black !important;
+    font-size: 11pt;
+  }
+
+  /* Let the report fill the full page width */
+  main {
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+  }
+
+  /* Standard A4 page margins */
+  @page {
+    size: A4 portrait;
+    margin: 15mm 18mm;
+  }
+
+  /* Avoid page breaks inside table rows or stat tiles */
+  tr, .print-no-break {
+    page-break-inside: avoid;
+  }
+
+  /* Section headings always start on the same page as their content */
+  h2 {
+    page-break-after: avoid;
+  }
+}
