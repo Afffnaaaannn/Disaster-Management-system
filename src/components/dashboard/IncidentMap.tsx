@@ -53,13 +53,16 @@ export function IncidentMap({ incidents, onSelect, selectedId }: IncidentMapProp
   }, []);
 
   return (
-    <div className="relative h-full w-full overflow-hidden rounded-lg border border-border">
+    <div
+      className="relative w-full overflow-hidden rounded-lg border border-border"
+      style={{ height: '100%', minHeight: 480 }}
+    >
       <MapContainer
         ref={mapRef}
         center={center}
         zoom={11}
         scrollWheelZoom
-        className="h-full w-full"
+        style={{ height: '100%', width: '100%', minHeight: 480 }}
         attributionControl={false}
       >
         <TileLayer

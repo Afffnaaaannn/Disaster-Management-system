@@ -389,7 +389,7 @@ const CommandCenter = () => {
             <div className="text-sm font-semibold">Interactive Incident Map</div>
             <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-mono">Karachi, Pakistan • {incidents.length} incident(s) tracked</div>
           </div>
-          <div className="flex-1 min-h-0">
+          <div className="flex-1 min-h-0" style={{ minHeight: 480 }}>
             <IncidentMap incidents={incidents} onSelect={handleSelect} selectedId={selected?.id} />
           </div>
         </div>
