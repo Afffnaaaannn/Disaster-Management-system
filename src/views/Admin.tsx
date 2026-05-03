@@ -46,8 +46,8 @@ const Admin = () => {
   const { data: approvals } = useLiveTable("approvals");
 
   const [users, setUsers]               = useState<UserRow[]>([]);
-  const [filterAction, setFilterAction] = useState("");
-  const [filterTable, setFilterTable]   = useState("");
+  const [filterAction, setFilterAction] = useState("_all");
+  const [filterTable, setFilterTable]   = useState("_all");
   const [searchText, setSearchText]     = useState("");
   const [dateStart, setDateStart]       = useState<Date>();
   const [dateEnd, setDateEnd]           = useState<Date>();
@@ -89,8 +89,8 @@ const Admin = () => {
 
   const filteredLogs = useMemo(() => {
     return (logs as AuditLog[]).filter((log) => {
-      const matchAction    = !filterAction || log.action === filterAction;
-      const matchTable     = !filterTable  || log.target_type === filterTable;
+      const matchAction    = filterAction === "_all" || log.action === filterAction;
+      const matchTable     = filterTable  === "_all" || log.target_type === filterTable;
       const matchSearch    = !searchText   ||
         log.action.toLowerCase().includes(searchText.toLowerCase()) ||
         log.target_type?.toLowerCase().includes(searchText.toLowerCase()) ||
@@ -243,7 +243,7 @@ const Admin = () => {
                 <Select value={filterAction} onValueChange={setFilterAction}>
                   <SelectTrigger className="h-8 bg-white/[0.04] border-white/10 mt-1"><SelectValue placeholder="All" /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">All Actions</SelectItem>
+                    <SelectItem value="_all">All Actions</SelectItem>
                     {actionOptions.map((a) => <SelectItem key={a} value={a}>{a}</SelectItem>)}
                   </SelectContent>
                 </Select>
@@ -253,7 +253,7 @@ const Admin = () => {
                 <Select value={filterTable} onValueChange={setFilterTable}>
                   <SelectTrigger className="h-8 bg-white/[0.04] border-white/10 mt-1"><SelectValue placeholder="All" /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">All Tables</SelectItem>
+                    <SelectItem value="_all">All Tables</SelectItem>
                     {tableOptions.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}
                   </SelectContent>
                 </Select>
@@ -285,34 +285,55 @@ const Admin = () => {
           )}
 
           <div className={cn(glasspanel, "overflow-hidden")}>
-            <div className="max-h-[600px] overflow-y-auto divide-y divide-white/[0.05]">
+            <div className="max-h-[600px] overflow-auto">
               {filteredLogs.length > 0 ? (
-                filteredLogs.slice(0, 100).map((log) => (
-                  <div key={log.id} className="px-4 py-3 hover:bg-white/[0.03] transition-colors">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap mb-1">
-                          <span className={cn("text-[10px] uppercase font-semibold px-2 py-0.5 rounded-full", getActionBadge(log.action))}>
+                <table className="w-full table-fixed text-xs">
+                  <thead className="sticky top-0 z-10 bg-[hsl(var(--panel))] border-b border-white/10">
+                    <tr className="text-left text-[10px] uppercase tracking-widest text-muted-foreground font-mono">
+                      <th className="px-3 py-2 w-36">Timestamp</th>
+                      <th className="px-3 py-2 w-24">Actor</th>
+                      <th className="px-3 py-2 w-44">Action</th>
+                      <th className="px-3 py-2 w-32">Table</th>
+                      <th className="px-3 py-2 w-24">Target ID</th>
+                      <th className="px-3 py-2 w-20 text-right">Details</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/[0.05]">
+                    {filteredLogs.slice(0, 100).map((log) => (
+                      <tr key={log.id} className="hover:bg-white/[0.03] transition-colors">
+                        <td className="px-3 py-2.5 text-muted-foreground/60 font-mono whitespace-nowrap">
+                          {formatDistanceToNow(new Date(log.created_at), { addSuffix: true })}
+                        </td>
+                        <td className="px-3 py-2.5 font-mono text-muted-foreground/70 truncate">
+                          {log.actor_id?.slice(0, 8) ?? "system"}
+                        </td>
+                        <td className="px-3 py-2.5">
+                          <span className={cn("inline-block text-[10px] uppercase font-semibold px-2 py-0.5 rounded-full truncate max-w-full", getActionBadge(log.action))}>
                             {log.action}
                           </span>
-                          {log.target_type && <span className="text-xs text-muted-foreground">{log.target_type}</span>}
-                          {log.target_id && <span className="text-xs font-mono text-muted-foreground/60">{log.target_id.slice(0, 8)}…</span>}
-                        </div>
-                        <p className="text-xs text-muted-foreground/60 font-mono">
-                          {log.actor_id?.slice(0, 8) ?? "system"} · {formatDistanceToNow(new Date(log.created_at), { addSuffix: true })}
-                        </p>
-                      </div>
-                      {log.metadata && (
-                        <details className="text-[10px] shrink-0">
-                          <summary className="cursor-pointer text-muted-foreground hover:text-foreground">Details</summary>
-                          <pre className="mt-2 p-2 bg-white/[0.04] rounded-lg text-[9px] overflow-auto max-h-32 w-48 border border-white/10">
-                            {JSON.stringify(log.metadata, null, 2)}
-                          </pre>
-                        </details>
-                      )}
-                    </div>
-                  </div>
-                ))
+                        </td>
+                        <td className="px-3 py-2.5 text-muted-foreground truncate">
+                          {log.target_type ?? "—"}
+                        </td>
+                        <td className="px-3 py-2.5 font-mono text-muted-foreground/60 truncate">
+                          {log.target_id ? `${log.target_id.slice(0, 8)}…` : "—"}
+                        </td>
+                        <td className="px-3 py-2.5 text-right">
+                          {log.metadata ? (
+                            <details className="inline-block text-[10px]">
+                              <summary className="cursor-pointer text-muted-foreground hover:text-foreground select-none">
+                                View
+                              </summary>
+                              <pre className="absolute z-20 mt-1 right-4 p-2 bg-[hsl(var(--popover))] border border-white/10 rounded-lg text-[9px] overflow-auto max-h-40 w-56 text-left shadow-xl">
+                                {JSON.stringify(log.metadata, null, 2)}
+                              </pre>
+                            </details>
+                          ) : "—"}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               ) : (
                 <p className="px-4 py-10 text-center text-sm text-muted-foreground">No audit logs found.</p>
               )}

@@ -4,14 +4,10 @@ const { authMiddleware, checkRole } = require('../middleware/auth');
 
 router.get('/transactions', authMiddleware, async (req, res) => {
   try {
-    // Uses vw_finance_summary (transactions JOIN users) so the response includes
-    // created_by_name/email without an extra round-trip.
-    // RLS on dbo.transactions is still enforced through the view via SESSION_CONTEXT.
-    const result = await queryWithContext(
-      `SELECT * FROM dbo.vw_finance_summary ORDER BY occurred_at DESC`,
-      {},
-      req.user.id,
-      req.user.role
+    // All authenticated users see all transactions (no RLS filter).
+    // vw_finance_summary enriches each row with creator name/email.
+    const result = await query(
+      `SELECT * FROM dbo.vw_finance_summary ORDER BY occurred_at DESC`
     );
     res.json(result.recordset);
   } catch (err) { res.status(500).json({ error: err.message }); }

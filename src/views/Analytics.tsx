@@ -318,16 +318,16 @@ export default function Analytics() {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
               <div>
                 <Label className="text-xs text-muted-foreground">From</Label>
-                <Input type="date" onChange={(e) => setFilters((f) => ({ ...f, dateStart: e.target.value || undefined }))} className="bg-white/[0.04] border-white/[0.08] mt-1" />
+                <Input type="date" onChange={(e) => setFilters((f) => ({ ...f, dateStart: e.target.value || undefined }))} className="bg-[hsl(var(--input))] border-white/[0.08] text-gray-900 [color-scheme:dark] mt-1" />
               </div>
               <div>
                 <Label className="text-xs text-muted-foreground">To</Label>
-                <Input type="date" onChange={(e) => setFilters((f) => ({ ...f, dateEnd: e.target.value || undefined }))} className="bg-white/[0.04] border-white/[0.08] mt-1" />
+                <Input type="date" onChange={(e) => setFilters((f) => ({ ...f, dateEnd: e.target.value || undefined }))} className="bg-[hsl(var(--input))] border-white/[0.08] text-gray-900 [color-scheme:dark] mt-1" />
               </div>
               <div>
                 <Label className="text-xs text-muted-foreground">Severity</Label>
                 <Select onValueChange={(v) => setFilters((f) => ({ ...f, severity: v === "all" ? undefined : v }))}>
-                  <SelectTrigger className="bg-white/[0.04] border-white/[0.08] mt-1"><SelectValue placeholder="All" /></SelectTrigger>
+                  <SelectTrigger className="bg-white/[0.04] border-white/[0.08] mt-1 text-white"><SelectValue placeholder="All" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All</SelectItem>
                     <SelectItem value="critical">Critical</SelectItem>
@@ -339,7 +339,7 @@ export default function Analytics() {
               </div>
               <div>
                 <Label className="text-xs text-muted-foreground">Location</Label>
-                <Input placeholder="Search…" onChange={(e) => setFilters((f) => ({ ...f, location: e.target.value || undefined }))} className="bg-white/[0.04] border-white/[0.08] mt-1" />
+                <Input placeholder="Search…" onChange={(e) => setFilters((f) => ({ ...f, location: e.target.value || undefined }))} className="bg-[hsl(var(--input))] border-white/[0.08] mt-1" />
               </div>
             </div>
           </div>
@@ -877,12 +877,12 @@ export default function Analytics() {
             <div className="space-y-4 pt-2">
               <div>
                 <Label className="text-xs text-muted-foreground">Report Name</Label>
-                <Input value={reportName} onChange={(e) => setReportName(e.target.value)} placeholder="e.g. Monthly Incident Summary" className="bg-white/[0.04] border-white/[0.08] mt-1" />
+                <Input value={reportName} onChange={(e) => setReportName(e.target.value)} placeholder="e.g. Monthly Incident Summary" className="bg-[hsl(var(--input))] border-white/[0.08] mt-1" />
               </div>
               <div>
                 <Label className="text-xs text-muted-foreground">Report Type</Label>
                 <Select value={reportType} onValueChange={setReportType}>
-                  <SelectTrigger className="bg-white/[0.04] border-white/[0.08] mt-1"><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="bg-[hsl(var(--input))] border-white/[0.08] mt-1"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="incidents">Incidents</SelectItem>
                     <SelectItem value="resources">Resources</SelectItem>

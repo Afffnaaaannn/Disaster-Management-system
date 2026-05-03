@@ -128,7 +128,7 @@ const Finance = () => {
                     <div className="space-y-1.5">
                       <Label className="text-xs text-muted-foreground">Type</Label>
                       <Select value={type} onValueChange={setType}>
-                        <SelectTrigger className="bg-white/[0.04] border-white/10"><SelectValue /></SelectTrigger>
+                        <SelectTrigger className="bg-[hsl(var(--input))] border-white/10 text-white"><SelectValue /></SelectTrigger>
                         <SelectContent>
                           <SelectItem value="donation">Donation</SelectItem>
                           <SelectItem value="expense">Expense</SelectItem>
@@ -137,15 +137,15 @@ const Finance = () => {
                     </div>
                     <div className="space-y-1.5">
                       <Label className="text-xs text-muted-foreground">Amount</Label>
-                      <Input type="number" value={amount} onChange={(e) => setAmount(e.target.value)} className="bg-white/[0.04] border-white/10" />
+                      <Input type="number" value={amount} onChange={(e) => setAmount(e.target.value)} className="bg-[hsl(var(--input))] border-white/10" />
                     </div>
                     <div className="space-y-1.5">
                       <Label className="text-xs text-muted-foreground">Category</Label>
-                      <Input value={category} onChange={(e) => setCategory(e.target.value)} placeholder="Medical, Logistics…" className="bg-white/[0.04] border-white/10" />
+                      <Input value={category} onChange={(e) => setCategory(e.target.value)} placeholder="Medical, Logistics…" className="bg-[hsl(var(--input))] border-white/10" />
                     </div>
                     <div className="space-y-1.5">
                       <Label className="text-xs text-muted-foreground">Description</Label>
-                      <Textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={2} className="bg-white/[0.04] border-white/10 resize-none" />
+                      <Textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={2} className="bg-[hsl(var(--input))] border-white/10 resize-none" />
                     </div>
                     <motion.div whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.98 }}>
                       <Button onClick={submit} disabled={busy} className="w-full bg-emerald-600 hover:bg-emerald-500">

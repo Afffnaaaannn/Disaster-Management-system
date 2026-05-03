@@ -96,7 +96,7 @@ const Auth = () => {
                   <Input
                     id="si-email" type="email" required
                     value={email} onChange={e => setEmail(e.target.value)}
-                    className="bg-white/[0.04] border-white/[0.08] focus:border-white/25 focus-visible:ring-0"
+                    className="bg-white/[0.04] border-white/[0.08] focus:border-white/25 focus-visible:ring-0 text-white"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -104,7 +104,7 @@ const Auth = () => {
                   <Input
                     id="si-pass" type="password" required
                     value={password} onChange={e => setPassword(e.target.value)}
-                    className="bg-white/[0.04] border-white/[0.08] focus:border-white/25 focus-visible:ring-0"
+                    className="bg-white/[0.04] border-white/[0.08] focus:border-white/25 focus-visible:ring-0 text-white"
                   />
                 </div>
                 <Button
@@ -124,13 +124,13 @@ const Auth = () => {
                   <Input
                     id="su-name" value={name} onChange={e => setName(e.target.value)}
                     placeholder="Cmdr. A. Reyes"
-                    className="bg-white/[0.04] border-white/[0.08] focus:border-white/25 focus-visible:ring-0"
+                    className="bg-white/[0.04] border-white/[0.08] focus:border-white/25 focus-visible:ring-0 text-white"
                   />
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="su-role" className="text-xs text-muted-foreground">Role</Label>
                   <Select value={role} onValueChange={v => setRole(v as AppRole)}>
-                    <SelectTrigger className="bg-white/[0.04] border-white/[0.08]"><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="bg-white/[0.04] border-white/[0.08] text-white"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="admin">Admin</SelectItem>
                       <SelectItem value="operator">Emergency Operator</SelectItem>
@@ -145,7 +145,7 @@ const Auth = () => {
                   <Input
                     id="su-email" type="email" required
                     value={email} onChange={e => setEmail(e.target.value)}
-                    className="bg-white/[0.04] border-white/[0.08] focus:border-white/25 focus-visible:ring-0"
+                    className="bg-white/[0.04] border-white/[0.08] focus:border-white/25 focus-visible:ring-0 text-white"
                   />
                 </div>
                 <div className="space-y-1.5">
@@ -153,7 +153,7 @@ const Auth = () => {
                   <Input
                     id="su-pass" type="password" required minLength={6}
                     value={password} onChange={e => setPassword(e.target.value)}
-                    className="bg-white/[0.04] border-white/[0.08] focus:border-white/25 focus-visible:ring-0"
+                    className="bg-white/[0.04] border-white/[0.08] focus:border-white/25 focus-visible:ring-0 text-white"
                   />
                 </div>
                 <Button

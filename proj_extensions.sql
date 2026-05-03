@@ -201,5 +201,17 @@ BEGIN
 END
 GO
 
+-- ------------------------------------------------------------
+-- 6. APPROVAL LINK COLUMNS (target_id / target_type)
+-- ------------------------------------------------------------
+-- These columns let an approval row point at the resource_allocation
+-- or deployment_request it governs. The PATCH /api/approvals/:id
+-- handler reads them to cascade the status change to the linked row.
+IF COL_LENGTH('dbo.approvals', 'target_id') IS NULL
+    ALTER TABLE dbo.approvals
+        ADD target_id   UNIQUEIDENTIFIER NULL,
+            target_type NVARCHAR(100)    NULL;
+GO
+
 PRINT 'proj_extensions.sql applied successfully.';
 GO
