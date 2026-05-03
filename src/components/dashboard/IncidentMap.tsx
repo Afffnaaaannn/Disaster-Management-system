@@ -19,6 +19,24 @@ interface IncidentMapProps {
 }
 
 const makeIcon = (severity: Incident["severity"], pulse: boolean) => {
+  if (severity === "critical") {
+    const html = `
+      <div style="position:relative;width:28px;height:36px;">
+        ${pulse ? `<span style="position:absolute;top:0;left:2px;width:24px;height:24px;border-radius:9999px;background:#ef4444;opacity:0.35;animation:ping-soft 1.8s cubic-bezier(0,0,0.2,1) infinite;"></span>` : ""}
+        <svg viewBox="0 0 28 36" xmlns="http://www.w3.org/2000/svg" style="width:28px;height:36px;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.5));">
+          <path d="M14 1C8.477 1 4 5.477 4 11c0 7.18 10 24 10 24s10-16.82 10-24c0-5.523-4.477-10-10-10z" fill="#ef4444" stroke="white" stroke-width="1.5"/>
+          <circle cx="14" cy="11" r="4" fill="white"/>
+        </svg>
+      </div>
+    `;
+    return L.divIcon({
+      html,
+      className: "incident-marker",
+      iconSize: [28, 36],
+      iconAnchor: [14, 36],
+    });
+  }
+
   const color = SEVERITY_COLOR[severity];
   const html = `
     <div style="position:relative;width:24px;height:24px;">
