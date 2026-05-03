@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useMemo, useState, useRef, ReactNode, useEffect } from "react";
+import { createContext, useContext, useMemo, useState, ReactNode, useEffect } from "react";
 import { api } from "@/lib/api-client";
 
 export type AppRole = "admin" | "operator" | "field_officer" | "warehouse" | "finance";
@@ -13,8 +13,10 @@ export const ROLE_LABELS: Record<AppRole, string> = {
   finance:      "Finance Officer",
 };
 
+// Single source of truth for which routes each role may access.
+// admin is handled separately (sees everything).
 export const ROLE_PERMISSIONS: Record<AppRole, string[]> = {
-  admin:         [],
+  admin:         [],  // wildcard — handled in canAccess()
   operator:      ["/dashboard", "/incidents", "/hospital", "/deployments", "/analytics", "/approvals"],
   field_officer: ["/dashboard", "/field", "/analytics"],
   warehouse:     ["/dashboard", "/resources", "/analytics", "/approvals"],
@@ -33,13 +35,13 @@ interface AppContextValue {
   role: AppRole | null;
   roles: AppRole[];
   loading: boolean;
-  session: AppUser | null;
-  setSession: (user: AppUser | null) => void;
+  session: AppUser | null; // alias for compatibility
   refreshSession: () => Promise<void>;
   disasterMode: boolean;
   toggleDisasterMode: () => void;
   userName: string;
   signOut: () => Promise<void>;
+  /** Returns true when the current role is allowed to navigate to `path`. */
   canAccess: (path: string) => boolean;
 }
 
@@ -50,31 +52,27 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading]         = useState(true);
   const [disasterMode, setDisasterMode] = useState(false);
 
-  // Generation counter: prevents stale in-flight /auth/me responses from
-  // overwriting state that was explicitly set via setSession after sign-in.
-  const refreshGenRef = useRef(0);
-
   const refreshSession = async () => {
-    const gen = ++refreshGenRef.current;
     try {
       const { user: u } = await api.auth.me();
-      if (gen === refreshGenRef.current) setUser(u);
+      setUser(u);
     } catch {
-      if (gen === refreshGenRef.current) setUser(null);
+      setUser(null);
     }
   };
-
-  useEffect(() => {
-    refreshSession().finally(() => setLoading(false));
-  }, []);
 
   useEffect(() => {
     document.documentElement.classList.toggle("disaster-mode", disasterMode);
   }, [disasterMode]);
 
+  // Check if user is already logged in on mount
+  useEffect(() => {
+    refreshSession()
+      .finally(() => setLoading(false));
+  }, []);
+
   const signOut = async () => {
     await api.auth.signOut();
-    refreshGenRef.current++;
     setUser(null);
   };
 
@@ -83,14 +81,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     role:   user?.role ?? null,
     roles:  user?.role ? [user.role] : [],
     loading,
-    session: user,
-    setSession: (u: AppUser | null) => {
-      // Invalidate any in-flight refreshSession so it won't overwrite this
-      refreshGenRef.current++;
-      // Clear loading immediately — don't wait for the in-flight /me request
-      setLoading(false);
-      setUser(u);
-    },
+    session: user, // alias
     refreshSession,
     disasterMode,
     toggleDisasterMode: () => setDisasterMode(v => !v),
@@ -112,6 +103,7 @@ export function useApp() {
   return ctx;
 }
 
+// Helper to update user after login
 export function useSetUser() {
   const ctx = useContext(AppContext);
   if (!ctx) throw new Error("useSetUser must be used within AppProvider");

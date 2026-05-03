@@ -4,9 +4,9 @@ import { useEffect, useMemo, useState } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { StatCard } from "@/components/dashboard/StatCard";
 
-const InteractiveGeoMap = dynamic(() => import("@/components/dashboard/InteractiveGeoMap").then(m => m.InteractiveGeoMap), {
+const IncidentMap = dynamic(() => import("@/components/dashboard/IncidentMap").then(m => m.IncidentMap), {
   ssr: false,
-  loading: () => <div className="h-full w-full bg-white/[0.03] animate-pulse rounded-xl" />,
+  loading: () => <div className="h-full w-full bg-muted animate-pulse rounded-lg" />,
 });
 
 import { ActivityFeed, FeedEvent } from "@/components/dashboard/ActivityFeed";
@@ -384,18 +384,15 @@ const CommandCenter = () => {
           <StatCard label="Pending Approvals"  value={stats.pendingApprovals} icon={ClipboardCheck} tone="info"     trend="awaiting review" />
         </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: 0.1 }}
-          className="rounded-xl border border-white/10 bg-white/[0.02] p-4 flex flex-col h-[calc(100vh-260px)] min-h-[520px]"
-        >
+        <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4 flex flex-col h-[calc(100vh-260px)] min-h-[520px]">
           <div className="mb-3">
             <div className="text-sm font-semibold">Interactive Incident Map</div>
-            <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-mono">Explore from world to city sectors • {incidents.length} incident(s) tracked</div>
+            <div className="text-[10px] uppercase tracking-widest text-muted-foreground font-mono">Karachi, Pakistan • {incidents.length} incident(s) tracked</div>
           </div>
           <div className="flex-1 min-h-0">
-            <InteractiveGeoMap incidents={incidents} onSelectIncident={handleSelect} />
+            <IncidentMap incidents={incidents} onSelect={handleSelect} selectedId={selected?.id} />
           </div>
-        </motion.div>
+        </div>
 
         {/* Live Activity */}
         <Collapsible open={feedOpen} onOpenChange={setFeedOpen} className="rounded-xl border border-white/10 bg-white/[0.02] overflow-hidden">
