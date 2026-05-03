@@ -31,6 +31,7 @@ interface FilterCriteria {
   dateEnd?: string;
   severity?: string;
   location?: string;
+  type?: string;
 }
 
 // ─── Colors ───────────────────────────────────────────────────────────────────
@@ -115,6 +116,7 @@ export default function Analytics() {
   const filteredIncidents = useMemo(() => {
     return incidents.filter((i: any) => {
       if (filters.severity && i.severity !== filters.severity) return false;
+      if (filters.type && i.type !== filters.type) return false;
       if (filters.location && !((i.address ?? "").toLowerCase().includes(filters.location.toLowerCase()))) return false;
       if (filters.dateStart && new Date(i.reported_at) < new Date(filters.dateStart)) return false;
       if (filters.dateEnd   && new Date(i.reported_at) > new Date(filters.dateEnd))   return false;
@@ -345,26 +347,59 @@ export default function Analytics() {
           {/* Charts row */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div className={cn(glass, "p-4")}>
-              <h3 className="text-sm font-semibold mb-3">Incidents by Severity</h3>
-              <ResponsiveContainer width="100%" height={260}>
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="text-sm font-semibold">Incidents by Severity</h3>
+                {(filters.severity || (filters as any).type) && (
+                  <button
+                    onClick={() => setFilters((f) => ({ ...f, severity: undefined, type: undefined } as any))}
+                    className="text-[10px] uppercase tracking-widest font-mono text-muted-foreground hover:text-foreground border border-white/10 px-2 py-0.5 rounded"
+                  >
+                    Clear filter
+                  </button>
+                )}
+              </div>
+              <p className="text-[10px] text-muted-foreground font-mono mb-2">
+                Click a bar or slice to filter the table below
+              </p>
+              <ResponsiveContainer width="100%" height={240}>
                 <BarChart data={incidentBySeverity}>
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
                   <XAxis dataKey="severity" fontSize={11} stroke="hsl(var(--muted-foreground))" />
                   <YAxis fontSize={11} stroke="hsl(var(--muted-foreground))" />
                   <Tooltip contentStyle={{ background: "hsl(var(--popover))", border: "1px solid rgba(255,255,255,0.1)", fontSize: 12 }} />
                   <Legend />
-                  <Bar dataKey="resolved"    stackId="a" fill={SEVERITY_COLORS.low}      name="Resolved" />
-                  <Bar dataKey="in_progress" stackId="a" fill={SEVERITY_COLORS.medium}   name="In Progress" />
-                  <Bar dataKey="open"        stackId="a" fill={SEVERITY_COLORS.critical}  name="Open" />
+                  <Bar dataKey="resolved"    stackId="a" fill={SEVERITY_COLORS.low}     name="Resolved"
+                       cursor="pointer"
+                       onClick={(d: any) => setFilters((f) => ({ ...f, severity: f.severity === d.severity ? undefined : d.severity }))} />
+                  <Bar dataKey="in_progress" stackId="a" fill={SEVERITY_COLORS.medium}  name="In Progress"
+                       cursor="pointer"
+                       onClick={(d: any) => setFilters((f) => ({ ...f, severity: f.severity === d.severity ? undefined : d.severity }))} />
+                  <Bar dataKey="open"        stackId="a" fill={SEVERITY_COLORS.critical} name="Open"
+                       cursor="pointer"
+                       onClick={(d: any) => setFilters((f) => ({ ...f, severity: f.severity === d.severity ? undefined : d.severity }))} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
 
             <div className={cn(glass, "p-4")}>
               <h3 className="text-sm font-semibold mb-3">Incidents by Type</h3>
-              <ResponsiveContainer width="100%" height={260}>
+              <p className="text-[10px] text-muted-foreground font-mono mb-2">
+                Click a slice to filter the table below
+              </p>
+              <ResponsiveContainer width="100%" height={240}>
                 <PieChart>
-                  <Pie data={incidentByType} dataKey="count" nameKey="type" outerRadius={90} label={({ type, percent }) => `${type} ${(percent * 100).toFixed(0)}%`} labelLine={false}>
+                  <Pie
+                    data={incidentByType}
+                    dataKey="count"
+                    nameKey="type"
+                    outerRadius={90}
+                    label={({ type, percent }) => `${type} ${(percent * 100).toFixed(0)}%`}
+                    labelLine={false}
+                    cursor="pointer"
+                    onClick={(d: any) =>
+                      setFilters((f) => ({ ...(f as any), type: (f as any).type === d.type ? undefined : d.type }))
+                    }
+                  >
                     {incidentByType.map((_, i) => <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />)}
                   </Pie>
                   <Tooltip contentStyle={{ background: "hsl(var(--popover))", border: "1px solid rgba(255,255,255,0.1)", fontSize: 12 }} />

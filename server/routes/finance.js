@@ -1,6 +1,6 @@
 const router = require('express').Router();
 const { sql, pool, poolConnect, query, queryWithContext } = require('../db');
-const { authMiddleware } = require('../middleware/auth');
+const { authMiddleware, checkRole } = require('../middleware/auth');
 
 router.get('/transactions', authMiddleware, async (req, res) => {
   try {
@@ -17,7 +17,7 @@ router.get('/transactions', authMiddleware, async (req, res) => {
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-router.post('/transactions', authMiddleware, async (req, res) => {
+router.post('/transactions', authMiddleware, checkRole(['finance']), async (req, res) => {
   const { type, amount, category, description, reference, disaster_event_id } = req.body;
   const id = require('crypto').randomUUID();
 
@@ -76,7 +76,7 @@ router.get('/disaster-events', authMiddleware, async (req, res) => {
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-router.post('/disaster-events', authMiddleware, async (req, res) => {
+router.post('/disaster-events', authMiddleware, checkRole(['finance']), async (req, res) => {
   const { name, type, description, budget } = req.body;
   try {
     const id = require('crypto').randomUUID();
@@ -88,6 +88,30 @@ router.post('/disaster-events', authMiddleware, async (req, res) => {
     const result = await query(`SELECT * FROM dbo.disaster_events WHERE id = @id`, { id });
     res.json(result.recordset[0]);
   } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+// Close a disaster event (admin only). Atomically:
+//   - marks status='closed' + closed_at + closed_by (budget frozen — finance.js
+//     only updates spent on existing INSERTs; clients can choose to block new
+//     transactions against a closed event in their own logic)
+//   - resolves any incidents reported on/after the event start_date that are
+//     still unresolved
+//   - writes an audit_logs row
+// All work happens inside dbo.sp_close_disaster_event with UPDLOCK + ROLLBACK
+// on any failure (including "not found" or "already closed").
+router.post('/disaster-events/:id/close', authMiddleware, checkRole([]), async (req, res) => {
+  try {
+    const result = await query(
+      `EXEC dbo.sp_close_disaster_event @event_id = @id, @actor_id = @actor`,
+      { id: req.params.id, actor: req.user.id }
+    );
+    res.json(result.recordset?.[0] ?? { id: req.params.id, status: 'closed' });
+  } catch (err) {
+    // Pass through user-facing errors from THROW 50001/50002
+    const msg = err.message || 'Failed to close disaster event.';
+    const code = /not found/i.test(msg) ? 404 : /already closed/i.test(msg) ? 409 : 500;
+    res.status(code).json({ error: msg });
+  }
 });
 
 module.exports = router;

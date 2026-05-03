@@ -1,6 +1,6 @@
 const router = require('express').Router();
 const { sql, pool, poolConnect, query } = require('../db');
-const { authMiddleware } = require('../middleware/auth');
+const { authMiddleware, checkRole } = require('../middleware/auth');
 
 router.get('/', authMiddleware, async (req, res) => {
   try {
@@ -28,7 +28,7 @@ router.post('/', authMiddleware, async (req, res) => {
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-router.patch('/:id', authMiddleware, async (req, res) => {
+router.patch('/:id', authMiddleware, checkRole(['finance', 'warehouse']), async (req, res) => {
   const { status, reason, reviewer_comments } = req.body;
 
   // Read the target link before opening the transaction

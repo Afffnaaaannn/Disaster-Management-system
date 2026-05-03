@@ -1,8 +1,8 @@
 const router = require('express').Router();
-const { query, queryWithContext } = require('../db');
-const { authMiddleware } = require('../middleware/auth');
+const { sql, pool, poolConnect, query, queryWithContext } = require('../db');
+const { authMiddleware, checkRole } = require('../middleware/auth');
 
-router.get('/users', authMiddleware, async (req, res) => {
+router.get('/users', authMiddleware, checkRole([]), async (req, res) => {
   try {
     const result = await query(
       `SELECT u.id, u.email, u.display_name, u.created_at, r.role
@@ -14,7 +14,7 @@ router.get('/users', authMiddleware, async (req, res) => {
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-router.patch('/users/:id/role', authMiddleware, async (req, res) => {
+router.patch('/users/:id/role', authMiddleware, checkRole([]), async (req, res) => {
   const { role } = req.body;
   const validRoles = ['admin', 'operator', 'field_officer', 'warehouse', 'finance'];
   if (!validRoles.includes(role)) return res.status(400).json({ error: 'Invalid role' });
@@ -38,10 +38,23 @@ router.get('/audit-logs', authMiddleware, async (req, res) => {
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-router.get('/profiles', authMiddleware, async (req, res) => {
+router.get('/profiles', authMiddleware, checkRole([]), async (req, res) => {
   try {
     const result = await query(`SELECT * FROM dbo.profiles ORDER BY created_at DESC`);
     res.json(result.recordset);
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+// Manual trigger for the escalation procedure. Background job in server/index.js
+// runs this on a timer; this endpoint lets an admin force a sweep on demand.
+router.post('/escalate-stale', authMiddleware, checkRole([]), async (req, res) => {
+  const { stale_minutes = 30 } = req.body || {};
+  try {
+    const result = await query(
+      `EXEC dbo.sp_escalate_stale_incidents @stale_minutes = @sm, @actor_id = @actor`,
+      { sm: stale_minutes, actor: req.user.id }
+    );
+    res.json({ escalated: result.recordset || [] });
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 

@@ -39,3 +39,22 @@ app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 
 const PORT = 4000;
 app.listen(PORT, () => console.log(`Disaster Alert System API running on http://localhost:${PORT}`));
+
+// Background job: every 5 minutes, escalate critical incidents that have been
+// open for >30 minutes without resolution. Idempotent — sp only flags incidents
+// that are not already escalated. Failures are logged but do not crash the server.
+const { query } = require('./db');
+const ESCALATION_INTERVAL_MS = 5 * 60 * 1000;
+const ESCALATION_STALE_MINUTES = 30;
+setInterval(async () => {
+  try {
+    const result = await query(
+      `EXEC dbo.sp_escalate_stale_incidents @stale_minutes = @sm, @actor_id = NULL`,
+      { sm: ESCALATION_STALE_MINUTES }
+    );
+    const count = result.recordset?.length ?? 0;
+    if (count > 0) console.log(`[escalation] flagged ${count} stale critical incident(s).`);
+  } catch (err) {
+    console.error('[escalation] sweep failed:', err.message);
+  }
+}, ESCALATION_INTERVAL_MS);
