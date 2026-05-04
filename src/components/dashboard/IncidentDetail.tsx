@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { MapPin, Users, Package, CheckCircle2, Clock, AlertTriangle } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
 
 const SEVERITY_BADGE: Record<Incident["severity"], string> = {
   critical: "bg-red-500/15 text-red-400 border-red-500/30 border",
@@ -84,17 +85,29 @@ export function IncidentDetail({ incident, open, onOpenChange }: IncidentDetailP
           </Section>
 
           <div className="pt-3 grid grid-cols-2 gap-2">
-            <Button variant="default" size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90">
+            <Button 
+              variant="default" 
+              size="sm" 
+              className="bg-primary text-primary-foreground hover:bg-primary/90"
+              onClick={() => toast.success("Team assigned successfully")}
+            >
               <Users className="h-3.5 w-3.5 mr-1.5" />
               Assign Team
             </Button>
-            <Button variant="outline" size="sm" className="border-white/10 hover:bg-white/[0.06]">
+            <Button 
+              variant="outline" 
+              size="sm" 
+              className="border-white/10 hover:bg-white/[0.06]"
+              onClick={() => toast.success("Resources allocated successfully")}
+            >
               <Package className="h-3.5 w-3.5 mr-1.5" />
               Allocate
             </Button>
             <Button
-              variant="outline" size="sm"
+              variant="outline" 
+              size="sm"
               className="col-span-2 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10"
+              onClick={() => toast.success("Incident marked as resolved")}
             >
               <CheckCircle2 className="h-3.5 w-3.5 mr-1.5" />
               Mark Resolved

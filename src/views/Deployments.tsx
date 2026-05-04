@@ -300,39 +300,39 @@ export default function Deployments() {
           </DialogHeader>
           <div className="space-y-3 pt-2">
             <Select value={formData.team_id} onValueChange={(val) => setFormData({ ...formData, team_id: val })}>
-              <SelectTrigger className="bg-white/[0.04] border-white/10">
+              <SelectTrigger className="bg-white/[0.04] border-white/10 text-white">
                 <SelectValue placeholder="Select available team" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="text-white">
                 {availableTeams.map((t: any) => (
-                  <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>
+                  <SelectItem key={t.id} value={t.id} className="text-white">{t.name}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
             <Select value={formData.incident_id} onValueChange={(val) => setFormData({ ...formData, incident_id: val })}>
-              <SelectTrigger className="bg-white/[0.04] border-white/10">
+              <SelectTrigger className="bg-white/[0.04] border-white/10 text-white">
                 <SelectValue placeholder="Select incident" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="text-white">
                 {incidents.map((i: any) => (
-                  <SelectItem key={i.id} value={i.id}>{i.code} — {i.title}</SelectItem>
+                  <SelectItem key={i.id} value={i.id} className="text-white">{i.code} — {i.title}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
             <Select value={formData.priority} onValueChange={(val) => setFormData({ ...formData, priority: val })}>
-              <SelectTrigger className="bg-white/[0.04] border-white/10">
+              <SelectTrigger className="bg-white/[0.04] border-white/10 text-white">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="low">Low Priority</SelectItem>
-                <SelectItem value="normal">Normal Priority</SelectItem>
-                <SelectItem value="high">High Priority</SelectItem>
-                <SelectItem value="critical">Critical Priority</SelectItem>
+              <SelectContent className="text-white">
+                <SelectItem value="low" className="text-white">Low Priority</SelectItem>
+                <SelectItem value="normal" className="text-white">Normal Priority</SelectItem>
+                <SelectItem value="high" className="text-white">High Priority</SelectItem>
+                <SelectItem value="critical" className="text-white">Critical Priority</SelectItem>
               </SelectContent>
             </Select>
             <Textarea
               placeholder="Deployment notes (optional)…"
-              className="bg-white/[0.04] border-white/10 resize-none"
+              className="bg-white/[0.04] border-white/10 resize-none text-white placeholder:text-gray-500"
               value={formData.deployment_notes}
               onChange={(e) => setFormData({ ...formData, deployment_notes: e.target.value })}
             />
@@ -381,7 +381,7 @@ export default function Deployments() {
               )}
               <Textarea
                 placeholder="Rejection reason (required if rejecting)…"
-                className="bg-white/[0.04] border-white/10 resize-none"
+                className="bg-white/[0.04] border-white/10 resize-none text-white placeholder:text-gray-500"
                 value={rejectionReason}
                 onChange={(e) => setRejectionReason(e.target.value)}
               />

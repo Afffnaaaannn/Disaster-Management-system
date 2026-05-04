@@ -105,9 +105,9 @@ const Finance = () => {
     <PagePlaceholder title="Finance" subtitle="Donations · expenses · disaster budgets" icon={Wallet} accentColor="text-emerald-400">
       <Tabs defaultValue="overview" className="w-full">
         <TabsList className="bg-white/[0.04] border border-white/10">
-          <TabsTrigger value="overview"      className="data-[state=active]:bg-emerald-500/20 data-[state=active]:text-emerald-400">Overview</TabsTrigger>
-          <TabsTrigger value="disasters"     className="data-[state=active]:bg-emerald-500/20 data-[state=active]:text-emerald-400">Disaster Budgets</TabsTrigger>
-          <TabsTrigger value="transactions"  className="data-[state=active]:bg-emerald-500/20 data-[state=active]:text-emerald-400">Transactions</TabsTrigger>
+          <TabsTrigger value="overview"      className="data-[state=active]:bg-emerald-500/20 data-[state=active]:text-emerald-400 !text-white">Overview</TabsTrigger>
+          <TabsTrigger value="disasters"     className="data-[state=active]:bg-emerald-500/20 data-[state=active]:text-emerald-400 !text-white">Disaster Budgets</TabsTrigger>
+          <TabsTrigger value="transactions"  className="data-[state=active]:bg-emerald-500/20 data-[state=active]:text-emerald-400 !text-white">Transactions</TabsTrigger>
         </TabsList>
 
         {/* Overview */}
@@ -129,23 +129,23 @@ const Finance = () => {
                       <Label className="text-xs text-muted-foreground">Type</Label>
                       <Select value={type} onValueChange={setType}>
                         <SelectTrigger className="bg-[hsl(var(--input))] border-white/10 text-white"><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="donation">Donation</SelectItem>
-                          <SelectItem value="expense">Expense</SelectItem>
+                        <SelectContent className="text-white">
+                          <SelectItem value="donation" className="text-white">Donation</SelectItem>
+                          <SelectItem value="expense" className="text-white">Expense</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
                     <div className="space-y-1.5">
                       <Label className="text-xs text-muted-foreground">Amount</Label>
-                      <Input type="number" value={amount} onChange={(e) => setAmount(e.target.value)} className="bg-[hsl(var(--input))] border-white/10" />
+                      <Input type="number" value={amount} onChange={(e) => setAmount(e.target.value)} className="bg-[hsl(var(--input))] border-white/10 text-black placeholder:text-gray-500" />
                     </div>
                     <div className="space-y-1.5">
                       <Label className="text-xs text-muted-foreground">Category</Label>
-                      <Input value={category} onChange={(e) => setCategory(e.target.value)} placeholder="Medical, Logistics…" className="bg-[hsl(var(--input))] border-white/10" />
+                      <Input value={category} onChange={(e) => setCategory(e.target.value)} placeholder="Medical, Logistics…" className="bg-[hsl(var(--input))] border-white/10 text-black placeholder:text-gray-500" />
                     </div>
                     <div className="space-y-1.5">
                       <Label className="text-xs text-muted-foreground">Description</Label>
-                      <Textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={2} className="bg-[hsl(var(--input))] border-white/10 resize-none" />
+                      <Textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={2} className="bg-[hsl(var(--input))] border-white/10 resize-none text-black placeholder:text-gray-500" />
                     </div>
                     <motion.div whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.98 }}>
                       <Button onClick={submit} disabled={busy} className="w-full bg-emerald-600 hover:bg-emerald-500">

@@ -29,7 +29,7 @@ export function TopBar({ alertCount = 0 }: { alertCount?: number }) {
         <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
         <span className="hidden md:inline text-emerald-400/90 font-semibold tracking-wider">ONLINE</span>
         <span className="hidden lg:inline text-muted-foreground/30">·</span>
-        <span className="hidden lg:inline tabular-nums">{time.toUTCString().slice(17, 25)} UTC</span>
+        <span className="hidden lg:inline tabular-nums">{time.toLocaleString('en-US', { timeZone: 'Asia/Karachi', hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' })} PKT</span>
       </div>
 
       <AnimatePresence>

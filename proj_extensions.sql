@@ -1,16 +1,7 @@
--- ============================================================
--- proj_extensions.sql
--- Idempotent additions for: emergency escalation + disaster closure.
--- Run AFTER proj.sql. Re-runnable.
--- ============================================================
 USE SWIFTDB;
 GO
 
--- ------------------------------------------------------------
 -- 1. INCIDENT ESCALATION COLUMN
--- ------------------------------------------------------------
--- Additive: avoids editing the incidents.status CHECK constraint.
--- An "escalated" incident is one where escalated_at IS NOT NULL.
 IF COL_LENGTH('dbo.incidents', 'escalated_at') IS NULL
 BEGIN
     ALTER TABLE dbo.incidents
@@ -25,9 +16,7 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'idx_incidents_escalated')
         WHERE escalated_at IS NOT NULL;
 GO
 
--- ------------------------------------------------------------
 -- 2. DISASTER EVENT CLOSURE COLUMNS
--- ------------------------------------------------------------
 IF COL_LENGTH('dbo.disaster_events', 'status') IS NULL
     ALTER TABLE dbo.disaster_events
         ADD status     NVARCHAR(50)     NOT NULL DEFAULT 'active',
@@ -43,12 +32,7 @@ IF NOT EXISTS (
         ADD CONSTRAINT CK_disaster_events_status CHECK (status IN ('active','closed'));
 GO
 
--- ------------------------------------------------------------
 -- 3. STORED PROCEDURE: ESCALATE STALE CRITICAL INCIDENTS
--- ------------------------------------------------------------
--- Finds 'critical' incidents that are still unresolved AND older than
--- @stale_minutes AND not already escalated, then flags them.
--- Logs each escalation into audit_logs.
 IF OBJECT_ID('dbo.sp_escalate_stale_incidents', 'P') IS NOT NULL
     DROP PROCEDURE dbo.sp_escalate_stale_incidents;
 GO
@@ -96,9 +80,8 @@ BEGIN
 END
 GO
 
--- ------------------------------------------------------------
 -- 4. VIEW: ESCALATED INCIDENTS (for dashboards / alerts)
--- ------------------------------------------------------------
+
 IF OBJECT_ID('dbo.vw_escalated_incidents', 'V') IS NOT NULL
     DROP VIEW dbo.vw_escalated_incidents;
 GO
@@ -120,15 +103,8 @@ FROM    dbo.incidents i
 WHERE   i.escalated_at IS NOT NULL;
 GO
 
--- ------------------------------------------------------------
 -- 5. STORED PROCEDURE: CLOSE DISASTER EVENT
--- ------------------------------------------------------------
--- Atomically: marks event closed, freezes budget, resolves any
--- still-open incidents linked to the event window.
--- Linkage between incidents and disaster_events is by overlap with
--- start_date (inclusive) — schema has no incident.disaster_event_id FK,
--- so we resolve all unresolved incidents reported on/after the event's
--- start_date that are still open at closure time.
+
 IF OBJECT_ID('dbo.sp_close_disaster_event', 'P') IS NOT NULL
     DROP PROCEDURE dbo.sp_close_disaster_event;
 GO
@@ -201,12 +177,7 @@ BEGIN
 END
 GO
 
--- ------------------------------------------------------------
 -- 6. APPROVAL LINK COLUMNS (target_id / target_type)
--- ------------------------------------------------------------
--- These columns let an approval row point at the resource_allocation
--- or deployment_request it governs. The PATCH /api/approvals/:id
--- handler reads them to cascade the status change to the linked row.
 IF COL_LENGTH('dbo.approvals', 'target_id') IS NULL
     ALTER TABLE dbo.approvals
         ADD target_id   UNIQUEIDENTIFIER NULL,

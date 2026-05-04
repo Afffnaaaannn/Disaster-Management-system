@@ -107,7 +107,7 @@ const Incidents = () => {
               <Label className="text-xs text-muted-foreground">Title</Label>
               <Input
                 placeholder="Brief summary of the emergency…"
-                className="bg-white/[0.04] border-white/10 focus:border-red-500/50 focus:ring-red-500/20 transition-colors h-9"
+                className="bg-white/[0.04] border-white/10 focus:border-red-500/50 focus:ring-red-500/20 transition-colors h-9 text-black placeholder:text-gray-500"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
               />
@@ -117,12 +117,12 @@ const Incidents = () => {
               <div className="space-y-1.5">
                 <Label className="text-xs text-muted-foreground">Type</Label>
                 <Select value={type} onValueChange={setType}>
-                  <SelectTrigger className="bg-white/[0.04] border-white/10 h-9 text-xs">
+                  <SelectTrigger className="bg-white/[0.04] border-white/10 h-9 text-xs text-white">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className="text-white">
                     {["fire", "flood", "medical", "accident", "earthquake", "structural"].map((t) => (
-                      <SelectItem key={t} value={t} className="capitalize">{t}</SelectItem>
+                      <SelectItem key={t} value={t} className="capitalize text-white">{t}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -130,12 +130,12 @@ const Incidents = () => {
               <div className="space-y-1.5">
                 <Label className="text-xs text-muted-foreground">Severity</Label>
                 <Select value={severity} onValueChange={setSeverity}>
-                  <SelectTrigger className="bg-white/[0.04] border-white/10 h-9 text-xs">
+                  <SelectTrigger className="bg-white/[0.04] border-white/10 h-9 text-xs text-white">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className="text-white">
                     {["critical", "high", "medium", "low"].map((s) => (
-                      <SelectItem key={s} value={s}>{SEVERITY_LABEL[s]}</SelectItem>
+                      <SelectItem key={s} value={s} className="text-white">{SEVERITY_LABEL[s]}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -147,7 +147,7 @@ const Incidents = () => {
               <Textarea
                 placeholder="What's happening? Any additional context…"
                 rows={3}
-                className="bg-white/[0.04] border-white/10 focus:border-red-500/50 resize-none text-sm"
+                className="bg-white/[0.04] border-white/10 focus:border-red-500/50 resize-none text-sm text-black placeholder:text-gray-500"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
               />

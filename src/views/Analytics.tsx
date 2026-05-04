@@ -301,13 +301,13 @@ export default function Analytics() {
 
       <Tabs defaultValue="incidents" className="w-full">
         <TabsList className="flex flex-wrap gap-1 h-auto mb-2 bg-white/[0.04] border border-white/[0.08]">
-          <TabsTrigger value="incidents">Incidents</TabsTrigger>
-          <TabsTrigger value="resources">Resources</TabsTrigger>
-          <TabsTrigger value="financial">Financial</TabsTrigger>
-          <TabsTrigger value="approvals">Approvals</TabsTrigger>
-          <TabsTrigger value="teams">Teams</TabsTrigger>
-          <TabsTrigger value="hospitals">Hospitals</TabsTrigger>
-          <TabsTrigger value="audit">Audit Log</TabsTrigger>
+          <TabsTrigger value="incidents" className="!text-white">Incidents</TabsTrigger>
+          <TabsTrigger value="resources" className="!text-white">Resources</TabsTrigger>
+          <TabsTrigger value="financial" className="!text-white">Financial</TabsTrigger>
+          <TabsTrigger value="approvals" className="!text-white">Approvals</TabsTrigger>
+          <TabsTrigger value="teams" className="!text-white">Teams</TabsTrigger>
+          <TabsTrigger value="hospitals" className="!text-white">Hospitals</TabsTrigger>
+          <TabsTrigger value="audit" className="!text-white">Audit Log</TabsTrigger>
         </TabsList>
 
         {/* ── INCIDENTS ──────────────────────────────────────────────────── */}
@@ -328,18 +328,18 @@ export default function Analytics() {
                 <Label className="text-xs text-muted-foreground">Severity</Label>
                 <Select onValueChange={(v) => setFilters((f) => ({ ...f, severity: v === "all" ? undefined : v }))}>
                   <SelectTrigger className="bg-white/[0.04] border-white/[0.08] mt-1 text-white"><SelectValue placeholder="All" /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All</SelectItem>
-                    <SelectItem value="critical">Critical</SelectItem>
-                    <SelectItem value="high">High</SelectItem>
-                    <SelectItem value="medium">Medium</SelectItem>
-                    <SelectItem value="low">Low</SelectItem>
+                  <SelectContent className="text-white">
+                    <SelectItem value="all" className="text-white">All</SelectItem>
+                    <SelectItem value="critical" className="text-white">Critical</SelectItem>
+                    <SelectItem value="high" className="text-white">High</SelectItem>
+                    <SelectItem value="medium" className="text-white">Medium</SelectItem>
+                    <SelectItem value="low" className="text-white">Low</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div>
                 <Label className="text-xs text-muted-foreground">Location</Label>
-                <Input placeholder="Search…" onChange={(e) => setFilters((f) => ({ ...f, location: e.target.value || undefined }))} className="bg-[hsl(var(--input))] border-white/[0.08] mt-1" />
+                <Input placeholder="Search…" onChange={(e) => setFilters((f) => ({ ...f, location: e.target.value || undefined }))} className="bg-[hsl(var(--input))] border-white/[0.08] mt-1 text-black placeholder:text-gray-500" />
               </div>
             </div>
           </div>
@@ -469,12 +469,12 @@ export default function Analytics() {
               <h3 className="text-sm font-semibold">Drill-down Analysis</h3>
               <div className="flex items-center gap-2">
                 <Select value={drillDimension} onValueChange={(v: any) => { setDrillDimension(v); setDrillData(null); }}>
-                  <SelectTrigger className="w-36 bg-white/[0.04] border-white/[0.08]"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="severity">By Severity</SelectItem>
-                    <SelectItem value="status">By Status</SelectItem>
-                    <SelectItem value="type">By Type</SelectItem>
-                    <SelectItem value="location">By Location</SelectItem>
+                  <SelectTrigger className="w-36 bg-white/[0.04] border-white/[0.08] text-white"><SelectValue /></SelectTrigger>
+                  <SelectContent className="text-white">
+                    <SelectItem value="severity" className="text-white">By Severity</SelectItem>
+                    <SelectItem value="status" className="text-white">By Status</SelectItem>
+                    <SelectItem value="type" className="text-white">By Type</SelectItem>
+                    <SelectItem value="location" className="text-white">By Location</SelectItem>
                   </SelectContent>
                 </Select>
                 <Button size="sm" onClick={performDrillDown}>Analyze</Button>
@@ -918,7 +918,7 @@ export default function Analytics() {
           <div className="text-right text-xs text-gray-600 leading-relaxed">
             <p className="font-semibold">Generated: {format(new Date(), "PPPp")}</p>
             <p>By: {user?.display_name ?? user?.email ?? "System"}</p>
-            <p className="mt-1 text-[10px] uppercase tracking-widest text-gray-400">SENTINEL Command v1.0</p>
+            <p className="mt-1 text-[10px] uppercase tracking-widest text-gray-400">ALERT CENTER v1.0</p>
           </div>
         </div>
 
@@ -1078,7 +1078,7 @@ export default function Analytics() {
 
         {/* ── Report Footer ──────────────────────────────────────────────── */}
         <div className="border-t border-gray-300 pt-4 mt-2 flex items-center justify-between text-[10px] text-gray-400">
-          <span>SENTINEL Command v1.0 · SWIFT Alert Center MIS</span>
+          <span>ALERT CENTER v1.0 · SWIFT Alert Center MIS</span>
           <span>CONFIDENTIAL — For official use only</span>
           <span>{format(new Date(), "yyyy-MM-dd")}</span>
         </div>

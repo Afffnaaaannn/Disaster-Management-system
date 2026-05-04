@@ -31,8 +31,9 @@ export default function AuthPage() {
       await refreshSession();
       toast.success('Welcome back, commander.');
       router.push('/dashboard');
-    } catch (err: any) {
-      toast.error('Sign in failed', { description: err.message });
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Sign in failed';
+      toast.error('Sign in failed', { description: message });
     } finally {
       setBusy(false);
     }
@@ -51,8 +52,9 @@ export default function AuthPage() {
       await refreshSession();
       toast.success("Account created. You're in.");
       router.push('/dashboard');
-    } catch (err: any) {
-      toast.error('Sign up failed', { description: err.message });
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Sign up failed';
+      toast.error('Sign up failed', { description: message });
     } finally {
       setBusy(false);
     }
@@ -66,7 +68,7 @@ export default function AuthPage() {
             <ShieldAlert className="h-5 w-5 text-primary-foreground" />
           </div>
           <div>
-            <h1 className="text-lg font-semibold">SENTINEL Command</h1>
+            <h1 className="text-lg font-semibold">Alert Center</h1>
             <p className="text-[10px] uppercase tracking-widest font-mono text-muted-foreground">
               Authorized access only
             </p>
@@ -82,11 +84,11 @@ export default function AuthPage() {
           <TabsContent value="signin">
             <form onSubmit={handleSignIn} className="space-y-3 pt-3">
               <div className="space-y-1.5">
-                <Label htmlFor="si-email" className="text-xs">Email</Label>
+                <Label htmlFor="si-email" className="!text-base !font-bold !text-white" style={{ color: 'white' }}>Email</Label>
                 <Input id="si-email" type="email" required value={email} onChange={e => setEmail(e.target.value)} className="bg-panel-elevated" />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="si-pass" className="text-xs">Password</Label>
+                <Label htmlFor="si-pass" className="!text-base !font-bold !text-white" style={{ color: 'white' }}>Password</Label>
                 <Input id="si-pass" type="password" required value={password} onChange={e => setPassword(e.target.value)} className="bg-panel-elevated" />
               </div>
               <Button type="submit" className="w-full" disabled={busy}>
@@ -98,28 +100,28 @@ export default function AuthPage() {
           <TabsContent value="signup">
             <form onSubmit={handleSignUp} className="space-y-3 pt-3">
               <div className="space-y-1.5">
-                <Label htmlFor="su-name" className="text-xs">Display name</Label>
+                <Label htmlFor="su-name" className="!text-base !font-bold !text-white" style={{ color: 'white' }}>Display name</Label>
                 <Input id="su-name" value={name} onChange={e => setName(e.target.value)} placeholder="Cmdr. A. Reyes" className="bg-panel-elevated" />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="su-role" className="text-xs">Role</Label>
+                <Label htmlFor="su-role" className="!text-base !font-bold !text-white" style={{ color: 'white' }}>Role</Label>
                 <Select value={role} onValueChange={v => setRole(v as AppRole)}>
                   <SelectTrigger className="bg-panel-elevated"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="admin">Admin</SelectItem>
-                    <SelectItem value="operator">Emergency Operator</SelectItem>
-                    <SelectItem value="field_officer">Field Officer</SelectItem>
-                    <SelectItem value="warehouse">Warehouse Manager</SelectItem>
-                    <SelectItem value="finance">Finance Officer</SelectItem>
+                  <SelectContent className="text-white">
+                    <SelectItem value="admin" className="text-white">Admin</SelectItem>
+                    <SelectItem value="operator" className="text-white">Emergency Operator</SelectItem>
+                    <SelectItem value="field_officer" className="text-white">Field Officer</SelectItem>
+                    <SelectItem value="warehouse" className="text-white">Warehouse Manager</SelectItem>
+                    <SelectItem value="finance" className="text-white">Finance Officer</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="su-email" className="text-xs">Email</Label>
+                <Label htmlFor="su-email" className="!text-base !font-bold !text-white" style={{ color: 'white' }}>Email</Label>
                 <Input id="su-email" type="email" required value={email} onChange={e => setEmail(e.target.value)} className="bg-panel-elevated" />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="su-pass" className="text-xs">Password</Label>
+                <Label htmlFor="su-pass" className="!text-base !font-bold !text-white" style={{ color: 'white' }}>Password</Label>
                 <Input id="su-pass" type="password" required minLength={6} value={password} onChange={e => setPassword(e.target.value)} className="bg-panel-elevated" />
               </div>
               <Button type="submit" className="w-full" disabled={busy}>

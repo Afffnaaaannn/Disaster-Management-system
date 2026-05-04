@@ -249,11 +249,11 @@ export default function Hospital() {
         <DialogContent className="bg-background border-white/10">
           <DialogHeader><DialogTitle>Add Hospital</DialogTitle></DialogHeader>
           <div className="space-y-3 pt-1">
-            <Input placeholder="Hospital Name *" className="bg-white/[0.04] border-white/10 focus:border-blue-500/50" value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} />
-            <Input placeholder="Address" className="bg-white/[0.04] border-white/10" value={formData.address} onChange={(e) => setFormData({ ...formData, address: e.target.value })} />
-            <Input placeholder="Phone Number *" className="bg-white/[0.04] border-white/10" value={formData.phone} onChange={(e) => setFormData({ ...formData, phone: e.target.value })} />
-            <Input placeholder="Contact Person" className="bg-white/[0.04] border-white/10" value={formData.contact_person} onChange={(e) => setFormData({ ...formData, contact_person: e.target.value })} />
-            <Input type="number" placeholder="Total Beds" className="bg-white/[0.04] border-white/10" value={formData.total_beds || ""} onChange={(e) => setFormData({ ...formData, total_beds: parseInt(e.target.value) || 0 })} />
+            <Input placeholder="Hospital Name *" className="bg-white/[0.04] border-white/10 focus:border-blue-500/50 text-black placeholder:text-gray-500" value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} />
+            <Input placeholder="Address" className="bg-white/[0.04] border-white/10 text-black placeholder:text-gray-500" value={formData.address} onChange={(e) => setFormData({ ...formData, address: e.target.value })} />
+            <Input placeholder="Phone Number *" className="bg-white/[0.04] border-white/10 text-black placeholder:text-gray-500" value={formData.phone} onChange={(e) => setFormData({ ...formData, phone: e.target.value })} />
+            <Input placeholder="Contact Person" className="bg-white/[0.04] border-white/10 text-black placeholder:text-gray-500" value={formData.contact_person} onChange={(e) => setFormData({ ...formData, contact_person: e.target.value })} />
+            <Input type="number" placeholder="Total Beds" className="bg-white/[0.04] border-white/10 text-black placeholder:text-gray-500" value={formData.total_beds || ""} onChange={(e) => setFormData({ ...formData, total_beds: parseInt(e.target.value) || 0 })} />
             <div className="flex gap-2 pt-1">
               <Button onClick={handleAddHospital} disabled={busy} className="flex-1 bg-blue-600 hover:bg-blue-500">
                 {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Add Hospital"}
@@ -269,26 +269,26 @@ export default function Hospital() {
         <DialogContent className="bg-background border-white/10">
           <DialogHeader><DialogTitle>Admit Patient</DialogTitle></DialogHeader>
           <div className="space-y-3 pt-1">
-            <Input placeholder="Patient Name *" className="bg-white/[0.04] border-white/10" value={patientForm.name} onChange={(e) => setPatientForm({ ...patientForm, name: e.target.value })} />
-            <Input type="number" placeholder="Age" className="bg-white/[0.04] border-white/10" value={patientForm.age} onChange={(e) => setPatientForm({ ...patientForm, age: e.target.value })} />
+            <Input placeholder="Patient Name *" className="bg-white/[0.04] border-white/10 text-black placeholder:text-gray-500" value={patientForm.name} onChange={(e) => setPatientForm({ ...patientForm, name: e.target.value })} />
+            <Input type="number" placeholder="Age" className="bg-white/[0.04] border-white/10 text-black placeholder:text-gray-500" value={patientForm.age} onChange={(e) => setPatientForm({ ...patientForm, age: e.target.value })} />
             <Select value={patientForm.severity} onValueChange={(val) => setPatientForm({ ...patientForm, severity: val })}>
-              <SelectTrigger className="bg-white/[0.04] border-white/10"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="critical">Critical</SelectItem>
-                <SelectItem value="high">High</SelectItem>
-                <SelectItem value="medium">Medium</SelectItem>
-                <SelectItem value="low">Low</SelectItem>
+              <SelectTrigger className="bg-white/[0.04] border-white/10 text-white"><SelectValue /></SelectTrigger>
+              <SelectContent className="text-white">
+                <SelectItem value="critical" className="text-white">Critical</SelectItem>
+                <SelectItem value="high" className="text-white">High</SelectItem>
+                <SelectItem value="medium" className="text-white">Medium</SelectItem>
+                <SelectItem value="low" className="text-white">Low</SelectItem>
               </SelectContent>
             </Select>
             <Select value={patientForm.hospital_id} onValueChange={(val) => setPatientForm({ ...patientForm, hospital_id: val })}>
-              <SelectTrigger className="bg-white/[0.04] border-white/10"><SelectValue placeholder="Select Hospital" /></SelectTrigger>
-              <SelectContent>
+              <SelectTrigger className="bg-white/[0.04] border-white/10 text-white"><SelectValue placeholder="Select Hospital" /></SelectTrigger>
+              <SelectContent className="text-white">
                 {hospitals.map((h: any) => (
-                  <SelectItem key={h.id} value={h.id}>{h.name} ({h.available_beds} beds)</SelectItem>
+                  <SelectItem key={h.id} value={h.id} className="text-white">{h.name} ({h.available_beds} beds)</SelectItem>
                 ))}
               </SelectContent>
             </Select>
-            <Textarea placeholder="Medical Notes" className="bg-white/[0.04] border-white/10 resize-none" value={patientForm.medical_notes} onChange={(e) => setPatientForm({ ...patientForm, medical_notes: e.target.value })} />
+            <Textarea placeholder="Medical Notes" className="bg-white/[0.04] border-white/10 resize-none text-black placeholder:text-gray-500" value={patientForm.medical_notes} onChange={(e) => setPatientForm({ ...patientForm, medical_notes: e.target.value })} />
             <div className="flex gap-2 pt-1">
               <Button onClick={handleAssignPatient} disabled={busy} className="flex-1">
                 {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Admit Patient"}

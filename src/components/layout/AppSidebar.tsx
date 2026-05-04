@@ -61,7 +61,7 @@ export function AppSidebar() {
           </div>
           {!collapsed && (
             <div className="leading-tight min-w-0">
-              <div className="text-sm font-bold tracking-tight text-foreground">SENTINEL</div>
+              <div className="text-sm font-bold tracking-tight text-foreground">Alert Center</div>
               <div className="text-[10px] uppercase tracking-widest text-muted-foreground/70">Command v1.0</div>
             </div>
           )}

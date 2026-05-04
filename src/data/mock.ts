@@ -157,10 +157,10 @@ export const stats = {
 };
 
 export const SEVERITY_COLOR: Record<Severity, string> = {
-  critical: "hsl(0 0% 20%)",
-  high: "hsl(0 0% 25%)",
-  medium: "hsl(0 0% 40%)",
-  low: "hsl(0 0% 50%)",
+  critical: "#ef4444",
+  high: "#f97316",
+  medium: "#eab308",
+  low: "#22c55e",
 };
 
 export const SEVERITY_LABEL: Record<Severity, string> = {

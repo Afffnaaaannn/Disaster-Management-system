@@ -69,7 +69,7 @@ const CommandCenter = () => {
   const [feedOpen, setFeedOpen]     = useState(false);
   const [recentOpen, setRecentOpen] = useState(false);
   const [feed, setFeed] = useState<FeedEvent[]>([
-    { id: "f0", kind: "system", message: "SENTINEL Command online — all units reporting.", ts: new Date() },
+    { id: "f0", kind: "system", message: "Alert Center online — all units reporting.", ts: new Date() },
   ]);
 
   const [seenIds, setSeenIds] = useState<Set<string>>(new Set());

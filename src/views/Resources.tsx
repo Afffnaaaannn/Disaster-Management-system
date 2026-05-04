@@ -163,10 +163,10 @@ const Resources = () => {
     <PagePlaceholder title="Resources" subtitle="Warehouse inventory & allocations" icon={Boxes} accentColor="text-blue-400">
       <Tabs defaultValue="inventory" className="w-full">
         <TabsList className="bg-white/[0.04] border border-white/10">
-          <TabsTrigger value="inventory" className="data-[state=active]:bg-blue-500/20 data-[state=active]:text-blue-400">
+          <TabsTrigger value="inventory" className="!text-white data-[state=active]:bg-blue-500/20 data-[state=active]:text-blue-400">
             Inventory
           </TabsTrigger>
-          <TabsTrigger value="allocations" className="data-[state=active]:bg-blue-500/20 data-[state=active]:text-blue-400">
+          <TabsTrigger value="allocations" className="!text-white data-[state=active]:bg-blue-500/20 data-[state=active]:text-blue-400">
             Allocations {allocations?.length ? `(${allocations.length})` : ""}
           </TabsTrigger>
         </TabsList>
@@ -360,12 +360,12 @@ const Resources = () => {
             <div className="space-y-1.5">
               <Label className="text-xs text-muted-foreground">Incident <span className="text-red-400">*</span></Label>
               <Select value={allocationForm.incident_id} onValueChange={(val) => setAllocationForm({ ...allocationForm, incident_id: val })}>
-                <SelectTrigger className="bg-white/[0.04] border-white/10">
+                <SelectTrigger className="bg-white/[0.04] border-white/10 text-white">
                   <SelectValue placeholder="Select incident" />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className="text-white">
                   {incidents?.map((i: any) => (
-                    <SelectItem key={i.id} value={i.id}>{i.code} — {i.title}</SelectItem>
+                    <SelectItem key={i.id} value={i.id} className="text-white">{i.code} — {i.title}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -375,7 +375,7 @@ const Resources = () => {
               <Input
                 type="number" min="1" max={selectedResource?.quantity}
                 placeholder="Enter quantity"
-                className="bg-white/[0.04] border-white/10"
+                className="bg-white/[0.04] border-white/10 text-black placeholder:text-gray-500"
                 value={allocationForm.quantity}
                 onChange={(e) => setAllocationForm({ ...allocationForm, quantity: e.target.value })}
               />
@@ -386,9 +386,9 @@ const Resources = () => {
             <div className="space-y-1.5">
               <Label className="text-xs text-muted-foreground">Warehouse</Label>
               <Select value={allocationForm.warehouse} onValueChange={(val) => setAllocationForm({ ...allocationForm, warehouse: val })}>
-                <SelectTrigger className="bg-white/[0.04] border-white/10"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {WAREHOUSES.map((w) => <SelectItem key={w} value={w}>{w}</SelectItem>)}
+                <SelectTrigger className="bg-white/[0.04] border-white/10 text-white"><SelectValue /></SelectTrigger>
+                <SelectContent className="text-white">
+                  {WAREHOUSES.map((w) => <SelectItem key={w} value={w} className="text-white">{w}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
@@ -396,7 +396,7 @@ const Resources = () => {
               <Label className="text-xs text-muted-foreground">Notes</Label>
               <Textarea
                 placeholder="Add allocation notes…"
-                className="bg-white/[0.04] border-white/10 resize-none min-h-16"
+                className="bg-white/[0.04] border-white/10 resize-none min-h-16 text-black placeholder:text-gray-500"
                 value={allocationForm.notes}
                 onChange={(e) => setAllocationForm({ ...allocationForm, notes: e.target.value })}
               />

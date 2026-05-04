@@ -166,7 +166,7 @@ const Admin = () => {
   return (
     <PagePlaceholder title="Administration & Audit" subtitle="User management, audit logging, and compliance" icon={Shield} accentColor="text-violet-400">
       <Tabs defaultValue="users" className="w-full">
-        <TabsList className="grid grid-cols-4 w-full mb-2">
+        <TabsList className="w-full mb-2">
           <TabsTrigger value="users">Users</TabsTrigger>
           <TabsTrigger value="audit">Audit Logs</TabsTrigger>
           <TabsTrigger value="approvals">Approvals</TabsTrigger>
@@ -178,10 +178,10 @@ const Admin = () => {
           <div className={cn(glasspanel, "overflow-hidden")}>
             <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Users className="h-4 w-4 text-muted-foreground" />
+                <Users className="h-4 w-4 text-white/60" />
                 <span className="text-sm font-semibold">User Management</span>
               </div>
-              <span className="text-xs text-muted-foreground font-mono">{users.length} users</span>
+              <span className="text-xs text-white/60 font-mono">{users.length} users</span>
             </div>
             <motion.div variants={staggerContainer} initial="initial" animate="animate" className="divide-y divide-white/[0.05]">
               {users.map((u) => {
@@ -195,19 +195,19 @@ const Admin = () => {
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium">{u.display_name ?? "Unnamed"}</p>
-                      <p className="text-xs text-muted-foreground font-mono">{u.user_id.slice(0, 8)}…</p>
+                      <p className="text-xs text-white/60 font-mono">{u.user_id.slice(0, 8)}…</p>
                     </div>
                     <Select
                       value={u.role ?? undefined}
                       onValueChange={(v) => setUserRole(u.user_id, v as AppRole)}
                       disabled={!isAdmin}
                     >
-                      <SelectTrigger className="h-8 w-[180px] text-xs bg-white/[0.04] border-white/10">
+                      <SelectTrigger className="h-8 w-[180px] text-xs text-white bg-white/[0.04] border-white/10 [&_span]:text-white">
                         <SelectValue placeholder="No role" />
                       </SelectTrigger>
-                      <SelectContent>
+                      <SelectContent className="text-white">
                         {(Object.keys(ROLE_LABELS) as AppRole[]).map((r) => (
-                          <SelectItem key={r} value={r}>{ROLE_LABELS[r]}</SelectItem>
+                          <SelectItem key={r} value={r} className="text-white">{ROLE_LABELS[r]}</SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
@@ -215,7 +215,7 @@ const Admin = () => {
                 );
               })}
               {users.length === 0 && (
-                <div className="py-10 text-center text-sm text-muted-foreground">No users yet.</div>
+                <div className="py-10 text-center text-sm text-white/60">No users yet.</div>
               )}
             </motion.div>
           </div>
@@ -224,24 +224,24 @@ const Admin = () => {
         {/* ── AUDIT LOG ───────────────────────────────────────────────────── */}
         <TabsContent value="audit" className="mt-4 space-y-4">
           <div className={cn(glasspanel, "p-4")}>
-            <p className="text-[10px] uppercase tracking-widest font-mono text-muted-foreground mb-3">Filters</p>
+            <p className="text-[10px] uppercase tracking-widest font-mono text-white/70 mb-3">Filters</p>
             <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
               <div>
-                <Label className="text-[10px] uppercase text-muted-foreground">From</Label>
-                <Input type="date" className="h-8 bg-white/[0.04] border-white/10 mt-1" onChange={(e) => setDateStart(e.target.value ? new Date(e.target.value) : undefined)} />
+                <Label className="text-[10px] uppercase text-white/70">From</Label>
+                <Input type="date" className="h-8 bg-white/[0.04] border-white/10 mt-1 text-black placeholder:text-gray-500" onChange={(e) => setDateStart(e.target.value ? new Date(e.target.value) : undefined)} />
               </div>
               <div>
-                <Label className="text-[10px] uppercase text-muted-foreground">To</Label>
-                <Input type="date" className="h-8 bg-white/[0.04] border-white/10 mt-1" onChange={(e) => setDateEnd(e.target.value ? new Date(e.target.value) : undefined)} />
+                <Label className="text-[10px] uppercase text-white/70">To</Label>
+                <Input type="date" className="h-8 bg-white/[0.04] border-white/10 mt-1 text-black placeholder:text-gray-500" onChange={(e) => setDateEnd(e.target.value ? new Date(e.target.value) : undefined)} />
               </div>
               <div>
-                <Label className="text-[10px] uppercase text-muted-foreground">Search</Label>
-                <Input placeholder="Search…" value={searchText} onChange={(e) => setSearchText(e.target.value)} className="h-8 bg-white/[0.04] border-white/10 mt-1" />
+                <Label className="text-[10px] uppercase text-white/70">Search</Label>
+                <Input placeholder="Search…" value={searchText} onChange={(e) => setSearchText(e.target.value)} className="h-8 bg-white/[0.04] border-white/10 mt-1 text-black placeholder:text-gray-500" />
               </div>
               <div>
-                <Label className="text-[10px] uppercase text-muted-foreground">Action</Label>
+                <Label className="text-[10px] uppercase text-white">Action</Label>
                 <Select value={filterAction} onValueChange={setFilterAction}>
-                  <SelectTrigger className="h-8 bg-white/[0.04] border-white/10 mt-1"><SelectValue placeholder="All" /></SelectTrigger>
+                  <SelectTrigger className="h-8 text-white bg-white/[0.04] border-white/10 mt-1 [&_span]:text-white"><SelectValue placeholder="All" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="_all">All Actions</SelectItem>
                     {actionOptions.map((a) => <SelectItem key={a} value={a}>{a}</SelectItem>)}
@@ -249,9 +249,9 @@ const Admin = () => {
                 </Select>
               </div>
               <div>
-                <Label className="text-[10px] uppercase text-muted-foreground">Table</Label>
+                <Label className="text-[10px] uppercase text-white">Table</Label>
                 <Select value={filterTable} onValueChange={setFilterTable}>
-                  <SelectTrigger className="h-8 bg-white/[0.04] border-white/10 mt-1"><SelectValue placeholder="All" /></SelectTrigger>
+                  <SelectTrigger className="h-8 text-white bg-white/[0.04] border-white/10 mt-1 [&_span]:text-white"><SelectValue placeholder="All" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="_all">All Tables</SelectItem>
                     {tableOptions.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}
@@ -264,7 +264,7 @@ const Admin = () => {
                 </Button>
               </div>
             </div>
-            <p className="text-xs text-muted-foreground/60 mt-3 font-mono">
+            <p className="text-xs text-white/60 mt-3 font-mono">
               Showing {filteredLogs.length} of {logs.length} entries
             </p>
           </div>
@@ -289,7 +289,7 @@ const Admin = () => {
               {filteredLogs.length > 0 ? (
                 <table className="w-full table-fixed text-xs">
                   <thead className="sticky top-0 z-10 bg-[hsl(var(--panel))] border-b border-white/10">
-                    <tr className="text-left text-[10px] uppercase tracking-widest text-muted-foreground font-mono">
+                    <tr className="text-left text-[10px] uppercase tracking-widest text-white font-mono">
                       <th className="px-3 py-2 w-36">Timestamp</th>
                       <th className="px-3 py-2 w-24">Actor</th>
                       <th className="px-3 py-2 w-44">Action</th>
@@ -301,10 +301,10 @@ const Admin = () => {
                   <tbody className="divide-y divide-white/[0.05]">
                     {filteredLogs.slice(0, 100).map((log) => (
                       <tr key={log.id} className="hover:bg-white/[0.03] transition-colors">
-                        <td className="px-3 py-2.5 text-muted-foreground/60 font-mono whitespace-nowrap">
+                        <td className="px-3 py-2.5 text-white/80 font-mono whitespace-nowrap">
                           {formatDistanceToNow(new Date(log.created_at), { addSuffix: true })}
                         </td>
-                        <td className="px-3 py-2.5 font-mono text-muted-foreground/70 truncate">
+                        <td className="px-3 py-2.5 font-mono text-white/70 truncate">
                           {log.actor_id?.slice(0, 8) ?? "system"}
                         </td>
                         <td className="px-3 py-2.5">
@@ -312,19 +312,19 @@ const Admin = () => {
                             {log.action}
                           </span>
                         </td>
-                        <td className="px-3 py-2.5 text-muted-foreground truncate">
+                        <td className="px-3 py-2.5 text-white truncate">
                           {log.target_type ?? "—"}
                         </td>
-                        <td className="px-3 py-2.5 font-mono text-muted-foreground/60 truncate">
+                        <td className="px-3 py-2.5 font-mono text-white/60 truncate">
                           {log.target_id ? `${log.target_id.slice(0, 8)}…` : "—"}
                         </td>
                         <td className="px-3 py-2.5 text-right">
                           {log.metadata ? (
                             <details className="inline-block text-[10px]">
-                              <summary className="cursor-pointer text-muted-foreground hover:text-foreground select-none">
+                              <summary className="cursor-pointer text-white hover:text-white/80 select-none">
                                 View
                               </summary>
-                              <pre className="absolute z-20 mt-1 right-4 p-2 bg-[hsl(var(--popover))] border border-white/10 rounded-lg text-[9px] overflow-auto max-h-40 w-56 text-left shadow-xl">
+                              <pre className="absolute z-20 mt-1 right-4 p-2 bg-[hsl(var(--popover))] border border-white/10 rounded-lg text-[9px] overflow-auto max-h-40 w-56 text-left shadow-xl text-white\">
                                 {JSON.stringify(log.metadata, null, 2)}
                               </pre>
                             </details>
@@ -335,7 +335,7 @@ const Admin = () => {
                   </tbody>
                 </table>
               ) : (
-                <p className="px-4 py-10 text-center text-sm text-muted-foreground">No audit logs found.</p>
+                <p className="px-4 py-10 text-center text-sm text-white/60">No audit logs found.</p>
               )}
             </div>
           </div>

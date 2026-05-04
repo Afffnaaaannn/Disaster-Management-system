@@ -1,12 +1,6 @@
--- ============================================================
--- SWIFT DISASTER RESPONSE SYSTEM - SQL SERVER VERSION
--- Run this entire script in SSMS against your database
--- ============================================================
-
 USE master;
 GO
 
--- Create database if it doesn't exist
 IF NOT EXISTS (SELECT name FROM sys.databases WHERE name = 'SWIFTDB')
 BEGIN
     CREATE DATABASE SWIFTDB;
@@ -16,11 +10,6 @@ GO
 USE SWIFTDB;
 GO
 
---SELECT * FROM dbo.users;
-
--- ============================================================
--- STEP 1: DROP TABLES IF THEY EXIST (COMPLETED clean slate)
--- ============================================================
 -- Drop RLS policies and predicate functions before tables (avoids schema-binding conflicts on re-run)
 IF EXISTS (SELECT 1 FROM sys.security_policies WHERE name = 'pol_rls_transactions') DROP SECURITY POLICY dbo.pol_rls_transactions;
 IF EXISTS (SELECT 1 FROM sys.security_policies WHERE name = 'pol_rls_audit_logs')   DROP SECURITY POLICY dbo.pol_rls_audit_logs;
@@ -45,9 +34,8 @@ IF OBJECT_ID('dbo.user_roles',           'U') IS NOT NULL DROP TABLE dbo.user_ro
 IF OBJECT_ID('dbo.profiles',             'U') IS NOT NULL DROP TABLE dbo.profiles;
 IF OBJECT_ID('dbo.users',                'U') IS NOT NULL DROP TABLE dbo.users;
 GO
--- ============================================================
+
 -- STEP 2: USERS TABLE 
--- ============================================================
 CREATE TABLE dbo.users (
     id            UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     email         NVARCHAR(255)  NOT NULL UNIQUE,
@@ -58,9 +46,7 @@ CREATE TABLE dbo.users (
 );
 GO
 
--- ============================================================
 -- STEP 3: PROFILES
--- ============================================================
 CREATE TABLE dbo.profiles (
     id           UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     user_id      UNIQUEIDENTIFIER NOT NULL UNIQUE REFERENCES dbo.users(id) ON DELETE CASCADE,
@@ -73,9 +59,7 @@ CREATE TABLE dbo.profiles (
 );
 GO
 
--- ============================================================
 -- STEP 4: USER ROLES
--- ============================================================
 CREATE TABLE dbo.user_roles (
     id         UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     user_id    UNIQUEIDENTIFIER NOT NULL REFERENCES dbo.users(id) ON DELETE CASCADE,
@@ -85,9 +69,7 @@ CREATE TABLE dbo.user_roles (
 );
 GO
 
--- ============================================================
 -- STEP 5: TEAMS
--- ============================================================
 CREATE TABLE dbo.teams (
     id         UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     name       NVARCHAR(255)  NOT NULL UNIQUE,
@@ -101,9 +83,7 @@ CREATE TABLE dbo.teams (
 );
 GO
 
--- ============================================================
 -- STEP 6: INCIDENTS
--- ============================================================
 CREATE TABLE dbo.incidents (
     id               UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     code             NVARCHAR(50)  NOT NULL UNIQUE,
@@ -124,9 +104,7 @@ CREATE TABLE dbo.incidents (
 );
 GO
 
--- ============================================================
 -- STEP 7: RESOURCES
--- ============================================================
 CREATE TABLE dbo.resources (
     id         UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     name       NVARCHAR(255) NOT NULL UNIQUE,
@@ -139,9 +117,7 @@ CREATE TABLE dbo.resources (
 );
 GO
 
--- ============================================================
 -- STEP 8: RESOURCE REQUESTS
--- ============================================================
 CREATE TABLE dbo.resource_requests (
     id           UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     resource_id  UNIQUEIDENTIFIER NOT NULL REFERENCES dbo.resources(id) ON DELETE CASCADE,
@@ -157,9 +133,7 @@ CREATE TABLE dbo.resource_requests (
 );
 GO
 
--- ============================================================
 -- STEP 9: RESOURCE ALLOCATIONS
--- ============================================================
 CREATE TABLE dbo.resource_allocations (
     id          UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     resource_id UNIQUEIDENTIFIER NOT NULL REFERENCES dbo.resources(id),
@@ -171,9 +145,7 @@ CREATE TABLE dbo.resource_allocations (
 );
 GO
 
--- ============================================================
 -- STEP 10: TRANSACTIONS
--- ============================================================
 CREATE TABLE dbo.transactions (
     id          UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     type        NVARCHAR(50)    NOT NULL CHECK (type IN ('donation','expense')),
@@ -188,9 +160,7 @@ CREATE TABLE dbo.transactions (
 );
 GO
 
--- ============================================================
 -- STEP 11: APPROVALS
--- ============================================================
 CREATE TABLE dbo.approvals (
     id               UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     kind             NVARCHAR(50)  NOT NULL CHECK (kind IN ('resource','financial')),
@@ -211,9 +181,8 @@ CREATE TABLE dbo.approvals (
 );
 GO
 
--- ============================================================
 -- STEP 12: HOSPITALS
--- ============================================================
+
 CREATE TABLE dbo.hospitals (
     id              UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     name            NVARCHAR(255) NOT NULL UNIQUE,
@@ -230,9 +199,7 @@ CREATE TABLE dbo.hospitals (
 );
 GO
 
--- ============================================================
 -- STEP 13: PATIENTS
--- ============================================================
 CREATE TABLE dbo.patients (
     id            UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     name          NVARCHAR(255) NOT NULL,
@@ -246,9 +213,8 @@ CREATE TABLE dbo.patients (
 );
 GO
 
--- ============================================================
 -- STEP 14: DEPLOYMENT REQUESTS
--- ============================================================
+
 CREATE TABLE dbo.deployment_requests (
     id               UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     team_id          UNIQUEIDENTIFIER NOT NULL REFERENCES dbo.teams(id) ON DELETE CASCADE,
@@ -264,9 +230,7 @@ CREATE TABLE dbo.deployment_requests (
 );
 GO
 
--- ============================================================
 -- STEP 15: DISASTER EVENTS
--- ============================================================
 CREATE TABLE dbo.disaster_events (
     id          UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     name        NVARCHAR(255)  NOT NULL,
@@ -279,9 +243,7 @@ CREATE TABLE dbo.disaster_events (
 );
 GO
 
--- ============================================================
 -- STEP 16: AUDIT LOGS
--- ============================================================
 CREATE TABLE dbo.audit_logs (
     id          UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     actor_id    UNIQUEIDENTIFIER REFERENCES dbo.users(id) ON DELETE SET NULL,
@@ -293,9 +255,8 @@ CREATE TABLE dbo.audit_logs (
 );
 GO
 
--- ============================================================
 -- STEP 17: CUSTOM REPORTS
--- ============================================================
+
 CREATE TABLE dbo.custom_reports (
     id          UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     user_id     UNIQUEIDENTIFIER NOT NULL REFERENCES dbo.users(id) ON DELETE CASCADE,
@@ -308,9 +269,8 @@ CREATE TABLE dbo.custom_reports (
 );
 GO
 
--- ============================================================
 -- STEP 18: INDEXES FOR PERFORMANCE
--- ============================================================
+
 CREATE INDEX idx_incidents_status         ON dbo.incidents(status);
 CREATE INDEX idx_incidents_severity       ON dbo.incidents(severity);
 CREATE INDEX idx_incidents_type_severity  ON dbo.incidents(type, severity);
@@ -328,9 +288,7 @@ CREATE INDEX idx_resources_category       ON dbo.resources(category);
 CREATE INDEX idx_audit_logs_actor         ON dbo.audit_logs(actor_id);
 GO
 
--- ============================================================
 -- STEP 19: TRIGGERS
--- ============================================================
 
 -- Update updated_at on teams
 CREATE OR ALTER TRIGGER trg_teams_updated_at
@@ -604,11 +562,8 @@ BEGIN
 END;
 GO
 
--- ============================================================
 -- STEP 20: VIEWS
--- ============================================================
 
--- Finance view: transactions enriched with creator info (all original columns preserved)
 CREATE OR ALTER VIEW dbo.vw_finance_summary AS
 SELECT
     t.id,
@@ -710,9 +665,7 @@ LEFT JOIN dbo.users u1 ON a.requested_by = u1.id
 LEFT JOIN dbo.users u2 ON a.decided_by  = u2.id;
 GO
 
--- ============================================================
 -- STEP 21: SEED DATA
--- ============================================================
 
 -- Admin user (password: Admin@123)
 INSERT INTO dbo.users (id, email, password_hash, display_name)
@@ -782,9 +735,7 @@ INSERT INTO dbo.approvals (kind, title, description, amount, status) VALUES
 
 GO
 
--- ============================================================
 -- STEP 22: VERIFY SETUP
--- ============================================================
 SELECT 'users'               AS tbl, COUNT(*) AS rows FROM dbo.users               UNION ALL
 SELECT 'teams',                       COUNT(*)         FROM dbo.teams               UNION ALL
 SELECT 'incidents',                   COUNT(*)         FROM dbo.incidents           UNION ALL
@@ -794,14 +745,7 @@ SELECT 'transactions',                COUNT(*)         FROM dbo.transactions    
 SELECT 'approvals',                   COUNT(*)         FROM dbo.approvals;
 GO
 
--- ============================================================
--- STEP 23: ROW-LEVEL SECURITY (RLS)
--- The backend sets SESSION_CONTEXT(N'user_id') and
--- SESSION_CONTEXT(N'user_role') via sp_set_session_context
--- before every user-facing query.  When context is NULL
--- (direct SSMS / service-account connections) all rows
--- are visible so admin operations are never blocked.
--- ============================================================
+
 
 -- Finance Officers + Admins see every transaction row.
 -- All other authenticated roles see only their own rows.
@@ -867,6 +811,3 @@ BEGIN
     WHERE i.status = 'approved' AND d.status = 'pending';
 END;
 GO
-
-/* EXEC sys.sp_configure N'remote access', 1;
-RECONFIGURE WITH OVERRIDE; */
